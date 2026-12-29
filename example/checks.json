@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "valid": true,
+  "levelCount": 1,
+  "occupiedStoryCount": 1,
+  "supportLevelCount": 0,
+  "roofLevelIds": [],
+  "activeLevelId": null,
+  "levels": [
+    {
+      "levelId": "level_8vqpf7mu2zkaqyfv",
+      "levelName": "Ground floor",
+      "floorIndex": 0,
+      "role": "occupied",
+      "metadataRole": null,
+      "isOccupiedStory": true,
+      "isSupportLevel": false,
+      "referenceLevelId": null,
+      "isActive": false,
+      "isEmpty": false,
+      "content": {
+        "walls": 7,
+        "zones": 4,
+        "doors": 4,
+        "windows": 9,
+        "items": 0,
+        "slabs": 1,
+        "ceilings": 4,
+        "roofs": 0,
+        "stairs": 0
+      },
+      "spaces": 4
+    }
+  ],
+  "emptyLevelIds": [],
+  "issues": [],
+  "issueGroups": [],
+  "issueCount": 0,
+  "hasIssues": false,
+  "checkpoints": [
+    "start"
+  ]
+}

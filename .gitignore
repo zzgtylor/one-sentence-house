@@ -1,0 +1,12 @@
+out/
+.venv/
+*.blend[0-9]*
+node_modules/
+__pycache__/
+.coverage
+.coverage.*
+.pytest_cache/
+.DS_Store
+.env*
+.pascal/
+.ruff_cache/
