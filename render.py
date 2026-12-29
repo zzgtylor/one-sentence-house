@@ -1,5 +1,6 @@
-"""Blender -b -t 4 --python-exit-code 1 -P render.py -- RUN_DIR"""
+"""Blender -b -t 4 --python-exit-code 1 -P render.py -- RUN_DIR [--check-only]"""
 
+import argparse
 import json
 import os
 import random
@@ -10,7 +11,14 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blender_checks import validate_scene
+
+parser = argparse.ArgumentParser()
+parser.add_argument("directory", type=Path)
+parser.add_argument("--check-only", action="store_true")
+args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+out = args.directory.resolve()
 plan = json.loads((out / "after.json").read_text(encoding="utf-8"))
 D = next(w["a"][0] for w in plan["walls"] if w["id"] == "divider")
 H, T = plan["wallHeight"], plan["thickness"]
@@ -223,9 +231,9 @@ def ball(n, x, y, z, w, d, h, m, a=0):
     return o
 
 
-def rod(p, q, r, m):
+def rod(p, q, r, m, name="Detail"):
     v = Vector(q) - Vector(p)
-    o = cyl("Detail", *((Vector(p) + Vector(q)) / 2), r, v.length, m)
+    o = cyl(name, *((Vector(p) + Vector(q)) / 2), r, v.length, m)
     o.rotation_euler = v.to_track_quat("Z", "Y").to_euler()
     return o
 
@@ -508,7 +516,7 @@ rug(D + 1.42, 6.64, 2.32, 2.02, sand)
 bed(D + 1.19, 6.78, 1.32, pi / 2, sage, clay)
 cyl("Nightstand", D + 0.48, 5.67, 0.263, 0.229, 0.525, walnut)
 lamp(D + 0.48, 5.67, 0.527)
-plant(9.42, 7.42, 0, 1.03, cream)
+plant(9.50, 7.42, 0, 1.03, cream)
 box("Writing desk", 9.57, 5.51, 0.732, 0.638, 1.88, 0.068, oak, 0.018)
 for y in [4.63, 6.39]:
     box("Trestle", 9.57, y, 0.35, 0.54, 0.07, 0.7, walnut)
@@ -535,8 +543,15 @@ def chair(x, y, a, m):
                 p(i * 0.165, j * 0.162, 0.43),
                 0.022,
                 walnut,
+                "Chair support",
             )
-        rod(p(i * 0.17, 0.162, 0.426), p(i * 0.214, 0.225, 0.819), 0.022, walnut)
+        rod(
+            p(i * 0.17, 0.162, 0.426),
+            p(i * 0.214, 0.225, 0.819),
+            0.022,
+            walnut,
+            "Chair support",
+        )
     box("Seat", x, y, 0.43, 0.478, 0.459, 0.096, m, 0.047, a)
     box("Chair back", *p(0, 0.237, 0.761), 0.494, 0.067, 0.167, walnut, 0.033, a)
 
@@ -559,15 +574,16 @@ box("Shower screen", 4.91, 6.578, 1.017, 0.66, 0.019, 2, water)
 for x in [4.585, 5.241]:
     box("Shower jamb", x, 6.578, 1.02, 0.026, 0.026, 2.01, bronze)
 box("Shower rail", 4.91, 6.578, 2.015, 0.68, 0.035, 0.028, bronze)
-rod((4.642, 7.225, 0.966), (4.642, 7.225, 2.203), 0.016, bronze)
-rod((4.642, 7.225, 2.203), (5.076, 7.225, 2.203), 0.016, bronze)
+rod((4.642, 7.225, 0.966), (4.642, 7.225, 2.203), 0.016, bronze, "Shower pipe")
+rod((4.642, 7.225, 2.203), (5.076, 7.225, 2.203), 0.016, bronze, "Shower pipe")
 cyl("Rain shower", 5.076, 7.225, 2.171, 0.143, 0.037, bronze)
-box("Vanity", 4.826, 5.669, 0.53, 0.489, 1.359, 0.55, walnut)
-box("Marble", 4.83, 5.669, 0.852, 0.51, 1.392, 0.098, stone)
+vanity_y = 5.739
+box("Vanity", 4.826, vanity_y, 0.53, 0.489, 1.359, 0.55, walnut)
+box("Marble", 4.83, vanity_y, 0.852, 0.51, 1.392, 0.098, stone)
 lathe(
     "Vessel",
     4.86,
-    5.75,
+    vanity_y + 0.081,
     0.897,
     [
         (0, 0),
@@ -583,9 +599,15 @@ lathe(
     48,
     1.29,
 )
-cyl("Tap", 4.83, 6.109, 1.014, 0.019, 0.253, bronze)
-rod((4.83, 6.11, 1.134), (4.83, 5.95, 1.134), 0.017, bronze)
-plant(4.807, 5.192, 0.902, 0.364, green)
+cyl("Tap", 4.83, vanity_y + 0.440, 1.014, 0.019, 0.253, bronze)
+rod(
+    (4.83, vanity_y + 0.441, 1.134),
+    (4.83, vanity_y + 0.281, 1.134),
+    0.017,
+    bronze,
+    "Spout",
+)
+plant(4.807, vanity_y - 0.477, 0.902, 0.364, green)
 ball("WC", D - 0.41, 5.877, 0.236, 0.555, 0.382, 0.401, chalk)
 cyl("Lid", D - 0.4, 5.877, 0.459, 0.268, 0.072, chalk, sy=0.76)
 box("Cistern", D - 0.16, 5.877, 0.451, 0.162, 0.417, 0.815, chalk, 0.039)
@@ -754,10 +776,12 @@ cameras = [
 ]
 scene.camera = cameras[0]
 scene.render.filepath = "//hero.png"
-bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(out / "house.blend"), compress=True)
-for cam in cameras:
-    scene.camera = cam
-    fridge.hide_render = cam.name == "detail"
-    scene.render.filepath = str(out / (cam.name + ".png"))
-    bpy.ops.render.render(write_still=True)
+validate_scene(plan)
+if not args.check_only:
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / "house.blend"), compress=True)
+    for cam in cameras:
+        scene.camera = cam
+        fridge.hide_render = cam.name == "detail"
+        scene.render.filepath = str(out / (cam.name + ".png"))
+        bpy.ops.render.render(write_still=True)

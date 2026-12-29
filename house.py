@@ -23,6 +23,18 @@ URL = "https://editor.pascal.app/api/mcp"
 NAME = "半米之间 · 80㎡两居室"
 
 
+# Absolute tolerances for metre coordinates and square-metre areas.
+LENGTH_TOL = 1e-6
+AREA_TOL = 1e-5
+
+
+def close_lengths(actual, expected):
+    return len(actual) == len(expected) and all(
+        math.isclose(a, b, rel_tol=0, abs_tol=LENGTH_TOL)
+        for a, b in zip(actual, expected)
+    )
+
+
 class Brief(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
     width: float
@@ -85,12 +97,30 @@ def plan(prompt, divider):
 
 
 def adjust(measured, target):
-    return 7 - max(0, target - measured) / 4
+    gap = target - measured
+    return 7 if gap <= AREA_TOL else 7 - gap / 4
 
 
 def bounds(polygon):
+    if len(polygon) < 3 or any(
+        len(point) != 2 or not all(map(math.isfinite, point)) for point in polygon
+    ):
+        raise ValueError("Invalid zone polygon")
     xs, ys = zip(*polygon)
     return [min(xs), -max(ys), max(xs), -min(ys)]
+
+
+def follows_rectangle(polygon, rect):
+    """Allow split collinear edges, but no deep notches hidden by area tolerance."""
+    x0, y0, x1, y1 = rect
+    sides = ((0, x0), (0, x1), (1, -y0), (1, -y1))
+    return all(
+        any(
+            abs(a[axis] - edge) <= LENGTH_TOL and abs(b[axis] - edge) <= LENGTH_TOL
+            for axis, edge in sides
+        )
+        for a, b in zip(polygon, polygon[1:] + polygon[:1])
+    )
 
 
 def save(path, data):
@@ -105,14 +135,15 @@ def pascal(xy):
 
 def verify_geometry(expected, graph):
     nodes = graph["nodes"]
-    walls = {
-        (tuple(n["start"]), tuple(n["end"])): n
-        for n in nodes.values()
-        if n["type"] == "wall"
-    }
-    zones = {n["name"]: n for n in nodes.values() if n["type"] == "zone"}
-    if len(walls) != 7 or len(zones) != 4:
-        raise ValueError("Unexpected wall or zone count")
+    walls = [n for n in nodes.values() if n["type"] == "wall"]
+    zone_nodes = [n for n in nodes.values() if n["type"] == "zone"]
+    zones = {n["name"]: n for n in zone_nodes}
+    if (
+        len(walls) != len(expected["walls"])
+        or len(zone_nodes) != len(expected["rooms"])
+        or set(zones) != {r["name"] for r in expected["rooms"]}
+    ):
+        raise ValueError("Unexpected walls or zones")
     for r in expected["rooms"]:
         z = zones[r["name"]]
         x, y, X, Y = bounds(z["polygon"])
@@ -125,33 +156,55 @@ def verify_geometry(expected, graph):
             )
             / 2
         )
-        if z.get("holes") or [x, y, X, Y] != r["rect"] or area != r["area"]:
+        if (
+            z.get("holes")
+            or not close_lengths([x, y, X, Y], r["rect"])
+            or not follows_rectangle(z["polygon"], r["rect"])
+            or not math.isclose(area, r["area"], rel_tol=0, abs_tol=AREA_TOL)
+        ):
             raise ValueError(f"Unexpected boundary for {r['name']}")
         r.update(area=area, rect=[x, y, X, Y])
     for w in expected["walls"]:
-        key = (tuple(pascal(w["a"])), tuple(pascal(w["b"])))
-        node = walls[key]
-        if (
-            node["height"] != expected["wallHeight"]
-            or node["thickness"] != expected["thickness"]
+        matches = [
+            n
+            for n in walls
+            if close_lengths(n["start"], pascal(w["a"]))
+            and close_lengths(n["end"], pascal(w["b"]))
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"Missing or ambiguous wall: {w['id']}")
+        node = matches[0]
+        walls.remove(node)
+        if not close_lengths(
+            [node["height"], node["thickness"]],
+            [expected["wallHeight"], expected["thickness"]],
         ):
             raise ValueError("Wall section differs from brief")
         w["a"], w["b"] = pascal(node["start"]), pascal(node["end"])
-        openings = {nodes[k]["name"]: nodes[k] for k in node.get("children", [])}
-        if len(openings) != len(w["openings"]):
-            raise ValueError("Opening count changed")
+        children = node.get("children", [])
+        openings = {nodes[k]["name"]: nodes[k] for k in children}
+        if len(children) != len(w["openings"]) or set(openings) != {
+            o["id"] for o in w["openings"]
+        }:
+            raise ValueError("Unexpected openings")
         for o in w["openings"]:
             actual = openings[o["id"]]
-            at, h, _ = actual["position"]
+            # Both the animation and the clearance test assume this swing.
+            if o["kind"] == "door" and (
+                actual.get("doorType"),
+                actual.get("leafCount"),
+                actual.get("hingesSide"),
+                actual.get("swingDirection"),
+            ) != ("hinged", 1, "left", "inward"):
+                raise ValueError(f"Unexpected door swing: {o['id']}")
             if (
-                not math.isclose(at, o["at"])
-                or (actual["type"], actual["width"], actual["height"])
-                != (
-                    o["kind"],
-                    o["width"],
-                    o["height"],
+                actual["type"] != o["kind"]
+                or not close_lengths(
+                    [actual["width"], actual["height"]], [o["width"], o["height"]]
                 )
-                or not math.isclose(h, o["sill"] + o["height"] / 2)
+                or not close_lengths(
+                    actual["position"], [o["at"], o["sill"] + o["height"] / 2, 0]
+                )
             ):
                 raise ValueError(f"Opening mismatch: {o['id']}")
     return expected
@@ -215,8 +268,14 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
                 {"op": "update", "id": opening[kind + "Id"], "data": {"name": op["id"]}}
             )
     zones = await call("get_zones", levelId=level_id)
+    remaining = first["rooms"].copy()
     for zone in zones["zones"]:
-        room = next(r for r in first["rooms"] if r["rect"] == bounds(zone["polygon"]))
+        rect = bounds(zone["polygon"])
+        matches = [r for r in remaining if close_lengths(r["rect"], rect)]
+        if len(matches) != 1:
+            raise ValueError("Unexpected or duplicate zone boundary")
+        room = matches[0]
+        remaining.remove(room)
         patches.append(
             {
                 "op": "update",
@@ -224,6 +283,8 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
                 "data": {"name": room["name"], "floor": {"finish": floor}},
             }
         )
+    if remaining:
+        raise ValueError("Missing zone")
     await call("apply_patch", patches=patches)
     initial = await call("get_scene")
     before = verify_geometry(first, initial)
@@ -259,11 +320,17 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
         raise ValueError("Saved version could not be confirmed")
     scene = await call("get_scene")
     result = verify_geometry(plan(args.prompt, x), scene)
+    # A scene may match the solver perfectly even when the solver is wrong.
+    actual = next(r["area"] for r in result["rooms"] if r["id"] == "second")
+    if actual < brief.minSecond - AREA_TOL:
+        raise ValueError(
+            f"Reloaded bedroom area {actual} below minimum {brief.minSecond}"
+        )
     save(out / "scene.json", scene)
     save(out / "after.json", result)
     return {
         "before": measured,
-        "after": brief.minSecond,
+        "after": actual,
         "westMetres": 7 - x,
         "version": loaded["version"],
     }

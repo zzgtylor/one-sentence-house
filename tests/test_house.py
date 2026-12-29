@@ -124,7 +124,14 @@ def test_semantic_openings(tmp_path):
                 "clamped": False,
             }
         if tool == "get_zones":
-            return {"zones": []}
+            graph = json.loads(
+                (
+                    Path(__file__).resolve().parents[1] / "example/initial.json"
+                ).read_text()
+            )
+            return {
+                "zones": [n for n in graph["nodes"].values() if n["type"] == "zone"]
+            }
         if tool == "apply_patch":
             raise ReachedPatch()
         raise AssertionError(tool)

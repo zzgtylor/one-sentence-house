@@ -164,6 +164,8 @@ class Film:
             {w["id"]: w for w in plan["walls"]} for plan in (self.start, self.end)
         ]
         self.delta = self.walls[0]["divider"]["a"][0] - self.walls[1]["divider"]["a"][0]
+        if abs(self.delta) <= 2e-6:  # both wall endpoints can carry readback noise
+            self.delta = 0
         self.old, self.new = [rooms["second"]["area"] for rooms in self.rooms]
         self.baths = [rooms["bath"]["area"] for rooms in self.rooms]
         self.width, self.depth = self.end["width"], self.end["depth"]
@@ -326,11 +328,20 @@ class Film:
                         )
                 else:
                     hinge = x + offset - r
-                    radius = 2 * r
+                    # Show the full nominal leaf swinging from the inside face.
+                    pivot_y = y - half
+                    radius = round(scale * opening["width"])
                     d.rectangle((hinge, y - half, hinge + radius, y + half), fill=WHITE)
-                    d.line((hinge, y + half, hinge, y - radius), fill=GREEN, width=4)
+                    d.line(
+                        (hinge, y + half, hinge, pivot_y - radius), fill=GREEN, width=4
+                    )
                     d.arc(
-                        (hinge - radius, y - radius, hinge + radius, y + radius),
+                        (
+                            hinge - radius,
+                            pivot_y - radius,
+                            hinge + radius,
+                            pivot_y + radius,
+                        ),
                         270,
                         360,
                         fill=MUTED,

@@ -126,3 +126,23 @@ def test_trailing_comma():
     movie.end["prompt"] = movie.end["prompt"].rstrip("。") + "，"
     frame = movie.frame(7.8)
     assert frame.size == (1920, 1080)
+
+
+def test_bathroom_hinge_on_inside_face():
+    from PIL import Image, ImageColor
+
+    movie = film.Film(sample)
+    frame = Image.new("RGB", (1920, 1080))
+    movie.plan(frame, 12)
+    # Door in the 96 px/m drawing. Its open tip must reach past the
+    # centreline-based tip, at 4.07 + 0.86 m from the south edge.
+    expected_y = round(166 + (8 - 4.07 - 0.86) * 96)
+    expected_x = round(772 + (5.48 - 0.86 / 2) * 96)
+    # The sweep arc is drawn over the first two pixels of the open leaf.
+    colors = {ImageColor.getrgb(c) for c in (film.GREEN, film.MUTED)}
+    tip = next(
+        y
+        for y in range(expected_y - 12, expected_y + 12)
+        if frame.getpixel((expected_x, y)) in colors
+    )
+    assert abs(tip - expected_y) <= 1

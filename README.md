@@ -65,6 +65,10 @@ python -c 'import getpass, os, sys; os.environ["PASCAL_API_KEY"] = getpass.getpa
 | [house.blend](example/house.blend) | Blender 依据核对后的几何搭建的展示模型。启用集合 03 可恢复墙体上部 |
 | [film.py](film.py) 和 [score.m4a](score.m4a) | 根据两份户型计算动画帧，并在最后合入配乐 |
 
+程序在重载后用次卧多边形计算面积，独立核对 `brief.minSecond` 下限。`receipt.after` 记录实测值。长度和面积的绝对容差分别为 0.000001 米和 0.00001 平方米。程序还会核对矩形每段边界、墙及门窗，拒绝缺失或重复的房间，以及和动画不符的开门方向。公开的云端示例保留了当时人工续跑的 `recovery` 说明，正常运行不会自动写入这条备注。
+
+Blender 在保存和出图前检查卫生间、次卧的主要家具与墙面、门扇及其他家具之间的空间。按朝房间内侧的墙面起算，门扇宽度取门洞的标称宽度，预留覆盖 90° 开门轨迹的方形区域及 5 厘米间距。家具用各部件的轴对齐包围盒近似，可能保守地报出冲突。检查不覆盖全部装饰物、同一组件内部或五金安装细节。`--plan-only` 跳过 Blender，因此也跳过家具检查。
+
 在 Mac 以外的系统上，用 `BLENDER` 指定 Blender 可执行文件，用 `FILM_FONT` 指向支持简体中文的字体文件，并确保 Pillow 能找到 DejaVu Sans。可用 `HOUSE_SIZE=50 HOUSE_SAMPLES=2` 降低试渲染成本。
 
 ## 验证
@@ -74,6 +78,13 @@ python -m pip install pytest pytest-cov
 PASCAL_TEST=1 python -m pytest -xvs --cov=house --cov=film
 blender -b -t 2 --python-exit-code 1 -P tests/blender_check.py -- example
 ffmpeg -v error -xerror -i example/house.mp4 -f null -
+```
+
+如需覆盖七档次卧面积，运行下面的集成测试。它跳过语言模型，依次启动本地 Pascal MCP，保存并读回每套方案，再用 Blender 在内存中建模。每套方案还要分别移动九个部件，确认程序能拒绝故意制造的碰撞。单独检查一份现有户型时，可使用第二条命令。
+
+```bash
+HOUSE_MATRIX=1 python -m pytest -xvs tests/test_matrix.py
+blender -b -t 2 --python-exit-code 1 -P render.py -- example --check-only
 ```
 
 在 macOS 上，若找不到 `blender`，可使用 `/Applications/Blender.app/Contents/MacOS/Blender`。集成测试在临时目录建模，不读取云端凭据。
