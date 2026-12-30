@@ -1,0 +1,251 @@
+{
+  "prompt": "设计一套总面积88平方米的两居室，客餐厅朝南，次卧至少14平方米。",
+  "width": 11.0,
+  "depth": 8,
+  "wallHeight": 2.8,
+  "thickness": 0.14,
+  "rooms": [
+    {
+      "id": "living",
+      "name": "客餐厨",
+      "rect": [
+        0,
+        0,
+        11,
+        4
+      ],
+      "area": 44.0
+    },
+    {
+      "id": "main",
+      "name": "主卧",
+      "rect": [
+        0,
+        4,
+        5.5,
+        8
+      ],
+      "area": 22.0
+    },
+    {
+      "id": "bath",
+      "name": "卫生间",
+      "rect": [
+        5.5,
+        4,
+        7.5,
+        8
+      ],
+      "area": 8.0
+    },
+    {
+      "id": "second",
+      "name": "次卧",
+      "rect": [
+        7.5,
+        4,
+        11,
+        8
+      ],
+      "area": 14.0
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        11,
+        0
+      ],
+      "openings": [
+        {
+          "id": "living-s",
+          "kind": "window",
+          "at": 2.86,
+          "width": 3.96,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "entry",
+          "kind": "door",
+          "at": 5.995,
+          "width": 1.1,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "dining-s",
+          "kind": "window",
+          "at": 8.69,
+          "width": 2.64,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "a": [
+        11,
+        0
+      ],
+      "b": [
+        11,
+        8
+      ],
+      "openings": [
+        {
+          "id": "kitchen",
+          "kind": "window",
+          "at": 2,
+          "width": 1.5,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "desk",
+          "kind": "window",
+          "at": 5.65,
+          "width": 1.6,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        11,
+        8
+      ],
+      "openings": [
+        {
+          "id": "main-n",
+          "kind": "window",
+          "at": 2.7,
+          "width": 2.6,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "bath-n",
+          "kind": "window",
+          "at": 6.5,
+          "width": 1,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "second-n",
+          "kind": "window",
+          "at": 9.4,
+          "width": 2,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        0,
+        8
+      ],
+      "openings": [
+        {
+          "id": "living-w",
+          "kind": "window",
+          "at": 2.2,
+          "width": 2.1,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "main-w",
+          "kind": "window",
+          "at": 6.3,
+          "width": 1.4,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "a": [
+        0,
+        4
+      ],
+      "b": [
+        11,
+        4
+      ],
+      "openings": [
+        {
+          "id": "main-door",
+          "kind": "door",
+          "at": 4.68,
+          "width": 0.92,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "bath-door",
+          "kind": "door",
+          "at": 6.48,
+          "width": 0.86,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "second-door",
+          "kind": "door",
+          "at": 8.74,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.2
+        }
+      ]
+    },
+    {
+      "id": "main-bath",
+      "a": [
+        5.5,
+        4
+      ],
+      "b": [
+        5.5,
+        8
+      ],
+      "openings": []
+    },
+    {
+      "id": "divider",
+      "a": [
+        7.5,
+        4
+      ],
+      "b": [
+        7.5,
+        8
+      ],
+      "openings": []
+    }
+  ],
+  "bedrooms": 2,
+  "focus": "second",
+  "target": 14.0
+}

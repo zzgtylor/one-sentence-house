@@ -73,7 +73,7 @@ def test_receipt_reports_reloaded_polygon_not_requested_value(tmp_path):
 
 def test_independent_minimum_check(tmp_path, monkeypatch):
     # Simulate a buggy solver and a Pascal graph that agrees with it.
-    monkeypatch.setattr(house, "adjust", lambda measured, target: 6.5)
+    monkeypatch.setattr(house, "adjust", lambda measured, target, start: 6.5)
     with pytest.raises(ValueError, match="minimum"):
         replay(tmp_path, read("scene"), goal=15)
     assert not (tmp_path / "after.json").exists()
@@ -169,3 +169,18 @@ def test_reject_swing_inconsistent_with_film(field, wrong):
     door[field] = wrong
     with pytest.raises(ValueError, match="bath-door"):
         house.verify_geometry(house.plan(house.SAMPLE, 6.5), scene)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("position", [200, 0, 0]),
+        ("rotation", [0, 3.14159, 0]),
+    ],
+)
+def test_reloaded_building_transform(tmp_path, field, value):
+    final = read("scene")
+    nodes(final, "building")[0][field] = value
+    with pytest.raises(ValueError, match="building"):
+        replay(tmp_path, final)
+    assert not (tmp_path / "after.json").exists()

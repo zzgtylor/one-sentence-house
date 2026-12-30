@@ -15,12 +15,12 @@ import httpx
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
-from pydantic import BaseModel, ConfigDict
+
+from layouts import NAMES, ROW, brief_for, make_plan, validate
 
 ROOT = Path(__file__).resolve().parent
 SAMPLE = "设计一套东西宽10米、南北深8米的两居室，客餐厅朝南，次卧至少14平方米。"
 URL = "https://editor.pascal.app/api/mcp"
-NAME = "半米之间 · 80㎡两居室"
 
 
 # Absolute tolerances for metre coordinates and square-metre areas.
@@ -35,70 +35,27 @@ def close_lengths(actual, expected):
     )
 
 
-class Brief(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
-    width: float
-    depth: float
-    bedrooms: int
-    southLiving: bool
-    minSecond: float
-
-
-def validate(value):
-    b = Brief.model_validate(value)
-    if (b.width, b.depth, b.bedrooms, b.southLiving) != (10, 8, 2, True):
-        raise ValueError(
-            "This scene supports a 10 × 8 m two-bedroom home with south-facing living space."
-        )
-    if not (12 <= b.minSecond <= 15 and b.minSecond * 2 == int(b.minSecond * 2)):
-        raise ValueError(
-            "Choose 12 to 15 m² in 0.5 m² steps to preserve bathroom space."
-        )
-    return b
-
-
 def extract(prompt, model):
-    instruction = (
-        "从用户的户型要求中提取数据，width是东西宽度（米），depth是南北深度（米），"
-        "bedrooms是卧室数量，两居室是2，southLiving表示客餐厅是否朝南，"
-        "minSecond是次卧最小面积（平方米）。未说明的数字填0。仅返回JSON。"
-    )
-    response = httpx.post(
-        "http://127.0.0.1:11434/api/chat",
-        timeout=120,
-        trust_env=False,
-        json={
-            "model": model,
-            "stream": False,
-            "think": False,
-            "options": {"temperature": 0, "num_ctx": 2048},
-            "format": Brief.model_json_schema(),
-            "messages": [
-                {"role": "system", "content": instruction},
-                {"role": "user", "content": prompt},
-            ],
-        },
-    )
-    response.raise_for_status()
-    return validate(json.loads(response.json()["message"]["content"]))
+    from prompts import parse
+
+    return brief_for(*parse(prompt, model))
 
 
 def plan(prompt, divider):
-    p = json.loads((ROOT / "layout.json").read_text(encoding="utf8"))
-    p["prompt"] = prompt
-    rooms = {r["id"]: r for r in p["rooms"]}
-    rooms["bath"]["rect"][2] = rooms["second"]["rect"][0] = divider
-    for r in rooms.values():
-        x, y, x2, y2 = r["rect"]
-        r["area"] = (x2 - x) * (y2 - y)
-    wall = next(w for w in p["walls"] if w["id"] == "divider")
-    wall["a"][0] = wall["b"][0] = divider
-    return p
+    """Original 80 m² example kept for callers using the two-argument API."""
+    layout = make_plan(brief_for(2, 80), prompt, divider)
+    # This API has no minimum argument. Legacy films infer it from the final area.
+    del layout["target"]
+    return layout
 
 
-def adjust(measured, target):
+def adjust(measured, target, start=7):
     gap = target - measured
-    return 7 if gap <= AREA_TOL else 7 - gap / 4
+    return start if gap <= AREA_TOL else start - gap / ROW
+
+
+def project_name(brief):
+    return "半米之间 · " + brief.title
 
 
 def bounds(polygon):
@@ -131,6 +88,15 @@ def save(path, data):
 
 def pascal(xy):
     return [xy[0], -xy[1]]
+
+
+def building_position(graph):
+    buildings = [n for n in graph["nodes"].values() if n["type"] == "building"]
+    if len(buildings) != 1 or not close_lengths(buildings[0]["rotation"], [0, 0, 0]):
+        raise ValueError(
+            "Expected one unrotated building for south-facing living space"
+        )
+    return buildings[0]["position"]
 
 
 def verify_geometry(expected, graph):
@@ -211,11 +177,20 @@ def verify_geometry(expected, graph):
 
 
 async def build(args, brief, call):
+    brief = validate(brief)
     out = args.out
-    first = plan(args.prompt, 7)
-    project = await call("create_project", name=NAME, isPrivate=True)
+    first = make_plan(brief, args.prompt)
+    project = await call("create_project", name=project_name(brief), isPrivate=True)
     pid = project["projectId"]
     save(out / "project.json", {"id": pid, "editorUrl": project["editorUrl"]})
+    # Coordinates stay local to the floor. Centre the building on the lot
+    # before drawing so the widest homes also fit the new-project site.
+    w, d = brief.width, brief.depth
+    placement = await call(
+        "place_building", outline=[[0, 0], [w, 0], [w, -d], [0, -d]], rotationDeg=0
+    )
+    if placement["fit"] not in ("buildable", "lot"):
+        raise ValueError("Building footprint exceeds the Pascal lot")
     walls = await call(
         "run_batch",
         calls=[
@@ -287,19 +262,20 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
         raise ValueError("Missing zone")
     await call("apply_patch", patches=patches)
     initial = await call("get_scene")
+    origin = building_position(initial)
     before = verify_geometry(first, initial)
     save(out / "before.json", before)
     save(out / "initial.json", initial)
-    measured = next(r["area"] for r in before["rooms"] if r["id"] == "second")
-    x = adjust(measured, brief.minSecond)
-    if x != 7:
+    measured = next(r["area"] for r in before["rooms"] if r["id"] == brief.focus)
+    x = adjust(measured, brief.target, brief.start)
+    if x != brief.start:
         await call(
             "apply_patch",
             patches=[
                 {
                     "op": "update",
                     "id": divider_id,
-                    "data": {"start": [x, -4], "end": [x, -8]},
+                    "data": {"start": [x, -ROW], "end": [x, -brief.depth]},
                 }
             ],
         )
@@ -310,7 +286,7 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
     status = await call("get_project_status", id=pid)
     saved = await call(
         "save_scene",
-        name=NAME,
+        name=project_name(brief),
         expectedVersion=status["version"],
         saveMode="checkpoint",
         publish=False,
@@ -319,19 +295,26 @@ async def complete(args, brief, call, pid, first, ids, level_id, floor):
     if saved["version"] != loaded["version"] or saved["id"] != loaded["id"]:
         raise ValueError("Saved version could not be confirmed")
     scene = await call("get_scene")
-    result = verify_geometry(plan(args.prompt, x), scene)
+    if not close_lengths(building_position(scene), origin):
+        raise ValueError("Reloaded building changed position on the lot")
+    result = verify_geometry(make_plan(brief, args.prompt, x), scene)
+    total = math.fsum(r["area"] for r in result["rooms"])
+    if not math.isclose(total, brief.width * brief.depth, rel_tol=0, abs_tol=AREA_TOL):
+        raise ValueError("Reloaded total area differs from requested area")
     # A scene may match the solver perfectly even when the solver is wrong.
-    actual = next(r["area"] for r in result["rooms"] if r["id"] == "second")
-    if actual < brief.minSecond - AREA_TOL:
-        raise ValueError(
-            f"Reloaded bedroom area {actual} below minimum {brief.minSecond}"
-        )
+    actual = next(r["area"] for r in result["rooms"] if r["id"] == brief.focus)
+    if actual < brief.target - AREA_TOL:
+        raise ValueError(f"Reloaded bedroom area {actual} below minimum {brief.target}")
     save(out / "scene.json", scene)
     save(out / "after.json", result)
     return {
         "before": measured,
         "after": actual,
-        "westMetres": 7 - x,
+        "westMetres": brief.start - x,
+        "focus": brief.focus,
+        "target": brief.target,
+        "bedrooms": brief.bedrooms,
+        "totalArea": total,
         "version": loaded["version"],
     }
 
@@ -430,6 +413,13 @@ def media(out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prompt", nargs="?")
+    parser.add_argument("--bedrooms", type=int, choices=tuple(NAMES))
+    parser.add_argument(
+        "--area", type=int, help="Whole square metres, paired with --bedrooms"
+    )
+    parser.add_argument(
+        "--minimum", type=float, help="Min. m² for the primary (1BR) or second bedroom"
+    )
     parser.add_argument("--model", default="qwen3:0.6b")
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument(
@@ -445,26 +435,33 @@ def main():
     key = os.environ.pop("PASCAL_API_KEY", "")
     if args.hosted and not key:
         parser.error("Missing PASCAL_API_KEY")
-    if args.fixture and args.prompt:
-        parser.error("--fixture uses the built-in prompt only")
-    args.prompt = args.prompt or SAMPLE
     if args.out.exists():
         parser.error("Use a new output directory. No files or projects were changed.")
-    brief = (
-        validate(
-            {
-                "width": 10,
-                "depth": 8,
-                "bedrooms": 2,
-                "southLiving": True,
-                "minSecond": 14,
-            }
-        )
-        if args.fixture
-        else extract(args.prompt, args.model)
-    )
+    explicit = any(v is not None for v in (args.area, args.bedrooms, args.minimum))
+    if explicit and (args.area is None or args.bedrooms is None):
+        parser.error("Provide --area and --bedrooms together.")
+    if sum((args.fixture, explicit, args.prompt is not None)) > 1:
+        parser.error("Choose a sentence, --fixture, or --area and --bedrooms.")
+    try:
+        if explicit:
+            brief = brief_for(args.bedrooms, args.area, args.minimum)
+            room = "主卧" if brief.bedrooms == 1 else "次卧"
+            args.prompt = (
+                f"设计一套总面积{args.area}平方米的{NAMES[brief.bedrooms]}，"
+                f"客餐厅朝南，{room}至少{brief.target:g}平方米。"
+            )
+            args.fixture = True
+        else:
+            args.prompt = args.prompt or SAMPLE
+            brief = (
+                brief_for(2, 80, 14)
+                if args.fixture
+                else extract(args.prompt, args.model)
+            )
+    except ValueError as exc:
+        parser.error(str(exc))
     args.out.mkdir(parents=True)
-    save(args.out / "brief.json", brief.model_dump())
+    save(args.out / "brief.json", brief.model_dump(exclude_none=True))
     asyncio.run(run(args, brief, key))
     if not args.plan_only:
         media(args.out)

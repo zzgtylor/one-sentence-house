@@ -12,7 +12,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blender_checks import validate_scene
+from blender_checks import PRIMARY, SECONDARY, THIRD, validate_scene
 
 parser = argparse.ArgumentParser()
 parser.add_argument("directory", type=Path)
@@ -22,6 +22,11 @@ out = args.directory.resolve()
 plan = json.loads((out / "after.json").read_text(encoding="utf-8"))
 D = next(w["a"][0] for w in plan["walls"] if w["id"] == "divider")
 H, T = plan["wallHeight"], plan["thickness"]
+W = plan["width"]
+rooms = {r["id"]: r["rect"] for r in plan["rooms"]}
+bath_west = rooms["bath"][0]
+compact = plan.get("bedrooms", 2) == 1
+entry = next(op for w in plan["walls"] for op in w["openings"] if op["id"] == "entry")
 random.seed(47)
 rnd = random.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -280,18 +285,18 @@ def books(x, y, z, s=1):
 
 
 room = layer("01  /  Foundation and finishes")
-box("Studio", 5, 4, -0.47, 200, 200, 0.1, ground, 0)
-box("Shadow gap", 5, 4, -0.344, 9.86, 7.84, 0.15, dark, 0.03)
-box("Plinth", 5, 4, -0.172, 10.2, 8.2, 0.242, wall, 0.022)
-box("Subfloor", 5, 4, -0.036, 10.13, 8.13, 0.045, wall, 0)
+box("Studio", W / 2, 4, -0.47, 200, 200, 0.1, ground, 0)
+box("Shadow gap", W / 2, 4, -0.344, W - 0.14, 7.84, 0.15, dark, 0.03)
+box("Plinth", W / 2, 4, -0.172, W + 0.2, 8.2, 0.242, wall, 0.022)
+box("Subfloor", W / 2, 4, -0.036, W + 0.13, 8.13, 0.045, wall, 0)
 planks = [
     mat("White oak", h, 0.55, 0, (2, 86, 43))
     for h in ["d2a777", "d4ab80", "d9b087", "cea578", "d8ac79"]
 ]
 for j in range(40):
     x = 0
-    while x < 9.999:
-        stop = min(10, x + (rnd(0.4, 2) if x == 0 else rnd(1.5, 2.3)))
+    while x < W - 0.002:
+        stop = min(W, x + (rnd(0.4, 2) if x == 0 else rnd(1.5, 2.3)))
         box(
             "Floorboard",
             (x + stop) / 2,
@@ -306,10 +311,10 @@ for j in range(40):
         x = stop
 for i in range(4):
     for j in range(8):
-        dx = (D - 4.5) / 4
+        dx = (D - bath_west) / 4
         box(
             "Stone tile",
-            4.5 + dx * (i + 0.5),
+            bath_west + dx * (i + 0.5),
             4.25 + j * 0.5,
             0.006,
             dx - 0.004,
@@ -337,6 +342,7 @@ def build_wall(w):
         "east": 1.44,
         "west": 2.18,
         "main-bath": 1.82,
+        "third-main": 1.82,
         "divider": 1.75,
     }.get(name, H)
 
@@ -370,7 +376,9 @@ def build_wall(w):
         strip(name, u, v, 0, lo, wall)
         strip(name, u, v, hi, H, wall)
         if lo:
-            strip(id + " sill", u, v, lo, lo + 0.04, oak, 0.205)
+            # Cabinet backs sit directly against the kitchen wall.
+            sill_depth = T if id == "kitchen" else 0.205
+            strip(id + " sill", u, v, lo, lo + 0.04, oak, sill_depth)
             strip(id + " rail", u, v, lo + 0.04, lo + 0.07, black, 0.082)
             strip(id + " top", u, v, hi - 0.045, hi, black, 0.082)
             strip(id + " pane", u, v, lo + 0.07, hi - 0.045, water, 0.011)
@@ -495,41 +503,72 @@ def bed(x, y, w, a, quilt, accent):
         )
 
 
-room = layer("04  /  Primary bedroom")
-rug(2.0, 6.03, 2.91, 2.57, linen)
-bed(2, 6.77, 1.8, 0, cream, forest)
-for s in [-1, 1]:
-    x = 2 + 1.315 * s
-    box("Bedside table", x, 7.46, 0.264, 0.51, 0.45, 0.48, walnut, 0.029)
-    box("Drawer", x, 7.225, 0.371, 0.474, 0.02, 0.205, oak)
-    lamp(x, 7.4, 0.508)
-plant(0.49, 4.68, 0, 1.16)
-for i in range(4):
-    box("Wardrobe", 4.13, 5.43 + i * 0.61, 1.04, 0.566, 0.603, 2.08, oak)
-    box("Pull", 3.825, 5.43 + i * 0.61, 0.957, 0.033, 0.023, 0.37, bronze)
-box("Bench", 2, 5.214, 0.241, 1.43, 0.44, 0.344, walnut, 0.054)
-box("Bench cushion", 2, 5.214, 0.432, 1.46, 0.461, 0.133, sand, 0.066)
-books(1.61, 5.23, 0.5, 0.8)
+def sleeping_room(name):
+    # A full-size 2 m mattress fits even in the 2.875 m west bedroom.
+    # Use narrower side tables there, and keep the foot of the bed clear.
+    left, _, right, _ = rooms[name]
+    width = right - left
+    spacious = width >= 4.4
+    center = (left + right) / 2 - (0.25 if spacious else 0)
+    rug(center, 6.03, min(2.91, width - 0.32), 2.57, linen)
+    if name == "main":
+        bed(center, 6.77, 1.8, 0, cream, forest)
+    else:
+        bed(center, 6.77, 1.5, 0, sand, clay)
+    table_width, offset = (0.51, 1.315) if width >= 3.5 else (0.28, 1.15)
+    for side in (-1, 1):
+        x = center + side * offset
+        box("Bedside table", x, 7.46, 0.264, table_width, 0.45, 0.48, walnut, 0.029)
+        box("Drawer", x, 7.225, 0.371, table_width - 0.036, 0.02, 0.205, oak)
+        lamp(x, 7.4, 0.508)
+    plant(left + 0.49, 4.68, 0, 1.16)
+    if spacious:
+        for i in range(4):
+            box(
+                "Wardrobe", right - 0.37, 5.43 + i * 0.61, 1.04, 0.566, 0.603, 2.08, oak
+            )
+            box(
+                "Pull",
+                right - 0.675,
+                5.43 + i * 0.61,
+                0.957,
+                0.033,
+                0.023,
+                0.37,
+                bronze,
+            )
+        box("Bench", center, 5.214, 0.241, 1.43, 0.44, 0.344, walnut, 0.054)
+        box("Bench cushion", center, 5.214, 0.432, 1.46, 0.461, 0.133, sand, 0.066)
+        books(center - 0.39, 5.23, 0.5, 0.8)
 
-room = layer("05  /  Secondary bedroom")
+
+if not compact:
+    room = layer(PRIMARY)
+    sleeping_room("main")
+if "third" in rooms:
+    room = layer(THIRD)
+    sleeping_room("third")
+
+# The east bedroom always has a writing desk under the east-facing window.
+room = layer(PRIMARY if compact else SECONDARY)
 rug(D + 1.42, 6.64, 2.32, 2.02, sand)
-bed(D + 1.19, 6.78, 1.32, pi / 2, sage, clay)
+bed(D + 1.19, 6.78, 1.5 if compact else 1.32, pi / 2, sage, clay)
 cyl("Nightstand", D + 0.48, 5.67, 0.263, 0.229, 0.525, walnut)
 lamp(D + 0.48, 5.67, 0.527)
-plant(9.50, 7.42, 0, 1.03, cream)
-box("Writing desk", 9.57, 5.51, 0.732, 0.638, 1.88, 0.068, oak, 0.018)
+plant(W - 0.500, 7.42, 0, 1.03, cream)
+box("Writing desk", W - 0.430, 5.51, 0.732, 0.638, 1.88, 0.068, oak, 0.018)
 for y in [4.63, 6.39]:
-    box("Trestle", 9.57, y, 0.35, 0.54, 0.07, 0.7, walnut)
-box("Laptop", 9.51, 5.5, 0.786, 0.25, 0.386, 0.028, dark)
-box("Display", 9.643, 5.5, 0.922, 0.022, 0.382, 0.27, black, 0.008)
-box("Panel", 9.629, 5.5, 0.922, 0.007, 0.355, 0.239, green)
+    box("Trestle", W - 0.430, y, 0.35, 0.54, 0.07, 0.7, walnut)
+box("Laptop", W - 0.490, 5.5, 0.786, 0.25, 0.386, 0.028, dark)
+box("Display", W - 0.357, 5.5, 0.922, 0.022, 0.382, 0.27, black, 0.008)
+box("Panel", W - 0.371, 5.5, 0.922, 0.007, 0.355, 0.239, green)
 for j in range(5):
-    box("Keycaps", 9.5 + j * 0.023, 5.5, 0.802, 0.013, 0.318, 0.003, black, 0)
-books(9.5, 6.11, 0.766, 0.92)
-plant(9.68, 4.835, 0.766, 0.39)
-lamp(9.704, 6.308, 0.766)
-box("Desk pad", 9.453, 5.082, 0.77, 0.23, 0.191, 0.007, cream, 0.002, 0.06)
-rod((9.358, 5.02, 0.785), (9.51, 5.06, 0.785), 0.007, black)
+    box("Keycaps", W - 0.500 + j * 0.023, 5.5, 0.802, 0.013, 0.318, 0.003, black, 0)
+books(W - 0.500, 6.11, 0.766, 0.92)
+plant(W - 0.320, 4.835, 0.766, 0.39)
+lamp(W - 0.296, 6.308, 0.766)
+box("Desk pad", W - 0.547, 5.082, 0.77, 0.23, 0.191, 0.007, cream, 0.002, 0.06)
+rod((W - 0.642, 5.02, 0.785), (W - 0.490, 5.06, 0.785), 0.007, black)
 
 
 def chair(x, y, a, m):
@@ -556,33 +595,45 @@ def chair(x, y, a, m):
     box("Chair back", *p(0, 0.237, 0.761), 0.494, 0.067, 0.167, walnut, 0.033, a)
 
 
-chair(9.014, 5.48, pi / 2, forest)
+chair(W - 0.986, 5.48, pi / 2, forest)
 
 room = layer("06  /  Bathroom")
 for i in range(9):
     box(
         "Slatted shower floor",
-        (4.5 + D) / 2,
+        (bath_west + D) / 2,
         6.655 + i * 0.14,
         0.048,
-        D - 4.72,
+        D - bath_west - 0.22,
         0.129,
         0.055,
         walnut,
     )
-box("Shower screen", 4.91, 6.578, 1.017, 0.66, 0.019, 2, water)
-for x in [4.585, 5.241]:
+box("Shower screen", bath_west + 0.410, 6.578, 1.017, 0.66, 0.019, 2, water)
+for x in [bath_west + 0.085, bath_west + 0.741]:
     box("Shower jamb", x, 6.578, 1.02, 0.026, 0.026, 2.01, bronze)
-box("Shower rail", 4.91, 6.578, 2.015, 0.68, 0.035, 0.028, bronze)
-rod((4.642, 7.225, 0.966), (4.642, 7.225, 2.203), 0.016, bronze, "Shower pipe")
-rod((4.642, 7.225, 2.203), (5.076, 7.225, 2.203), 0.016, bronze, "Shower pipe")
-cyl("Rain shower", 5.076, 7.225, 2.171, 0.143, 0.037, bronze)
+box("Shower rail", bath_west + 0.410, 6.578, 2.015, 0.68, 0.035, 0.028, bronze)
+rod(
+    (bath_west + 0.142, 7.225, 0.966),
+    (bath_west + 0.142, 7.225, 2.203),
+    0.016,
+    bronze,
+    "Shower pipe",
+)
+rod(
+    (bath_west + 0.142, 7.225, 2.203),
+    (bath_west + 0.576, 7.225, 2.203),
+    0.016,
+    bronze,
+    "Shower pipe",
+)
+cyl("Rain shower", bath_west + 0.576, 7.225, 2.171, 0.143, 0.037, bronze)
 vanity_y = 5.739
-box("Vanity", 4.826, vanity_y, 0.53, 0.489, 1.359, 0.55, walnut)
-box("Marble", 4.83, vanity_y, 0.852, 0.51, 1.392, 0.098, stone)
+box("Vanity", bath_west + 0.326, vanity_y, 0.53, 0.489, 1.359, 0.55, walnut)
+box("Marble", bath_west + 0.330, vanity_y, 0.852, 0.51, 1.392, 0.098, stone)
 lathe(
     "Vessel",
-    4.86,
+    bath_west + 0.360,
     vanity_y + 0.081,
     0.897,
     [
@@ -599,34 +650,50 @@ lathe(
     48,
     1.29,
 )
-cyl("Tap", 4.83, vanity_y + 0.440, 1.014, 0.019, 0.253, bronze)
+cyl("Tap", bath_west + 0.330, vanity_y + 0.440, 1.014, 0.019, 0.253, bronze)
 rod(
-    (4.83, vanity_y + 0.441, 1.134),
-    (4.83, vanity_y + 0.281, 1.134),
+    (bath_west + 0.330, vanity_y + 0.441, 1.134),
+    (bath_west + 0.330, vanity_y + 0.281, 1.134),
     0.017,
     bronze,
     "Spout",
 )
-plant(4.807, vanity_y - 0.477, 0.902, 0.364, green)
+plant(bath_west + 0.307, vanity_y - 0.477, 0.902, 0.364, green)
 ball("WC", D - 0.41, 5.877, 0.236, 0.555, 0.382, 0.401, chalk)
 cyl("Lid", D - 0.4, 5.877, 0.459, 0.268, 0.072, chalk, sy=0.76)
 box("Cistern", D - 0.16, 5.877, 0.451, 0.162, 0.417, 0.815, chalk, 0.039)
 cyl("Flush", D - 0.167, 5.877, 0.869, 0.031, 0.011, black)
-box("Bath mat", (D + 4.5) / 2, 6.048, 0.027, 0.503, 0.83, 0.028, cream)
+box("Bath mat", (D + bath_west) / 2, 6.048, 0.027, 0.503, 0.83, 0.028, cream)
 
 room = layer("07  /  Lounge")
-rug(2.13, 2.13, 3.45, 2.53, linen)
-for i in range(3):
-    x = 1.24 + i * 0.887
-    box("Sofa base", x, 0.88, 0.22, 0.9, 0.941, 0.302, sand, 0.086)
-    box("Sofa seat", x, 0.97, 0.424, 0.899, 0.846, 0.237, cream, 0.111)
-    back = box("Sofa back", x, 0.54, 0.689, 0.89, 0.319, 0.692, linen, 0.143)
+# Keep the sofa on the west side of the entrance and a clear route to
+# the north-side doors. Only the wider plans have room for the TV unit.
+west_width = rooms.get("third", rooms["main"])[2]
+lounge_shift = min(max(0, (W - 10) / 5), max(0, west_width - 4.4))
+sofa_x = (entry["at"] - entry["width"] / 2) / 2 if compact else 2.128
+seats, pitch = (2, 0.756) if compact else (3, 0.887)
+rug(sofa_x, 2.13, 1.87 if compact else 3.45, 2.53, linen)
+for i in range(seats):
+    x = sofa_x + (i - (seats - 1) / 2) * pitch
+    box("Sofa base", x, 0.88, 0.22, pitch + 0.013, 0.941, 0.302, sand, 0.086)
+    box("Sofa seat", x, 0.97, 0.424, pitch + 0.012, 0.846, 0.237, cream, 0.111)
+    back = box("Sofa back", x, 0.54, 0.689, pitch + 0.003, 0.319, 0.692, linen, 0.143)
     back.rotation_euler.x = 0.14
 for i in [-1, 1]:
-    box("Arm", 2.128 + i * 1.405, 0.879, 0.457, 0.242, 0.945, 0.619, linen, 0.111)
+    box(
+        "Arm",
+        sofa_x + i * (0.834 if compact else 1.405),
+        0.879,
+        0.457,
+        0.242,
+        0.945,
+        0.619,
+        linen,
+        0.111,
+    )
     cushion = box(
         "Scatter cushion",
-        2.128 + i * 1.08,
+        sofa_x + i * (0.50 if compact else 1.08),
         0.812,
         0.754,
         0.485,
@@ -638,39 +705,57 @@ for i in [-1, 1]:
     )
     cushion.rotation_euler.x = 0.234
     cushion.rotation_euler.y = 0.22 * i
-for x, y, r, z, m in [
-    (2.08, 2.134, 0.542, 0.368, walnut),
-    (2.768, 2.39, 0.295, 0.458, stone),
-]:
-    cyl("Pedestal", x, y, z * 0.5, r * 0.61, z, walnut, r * 0.494)
-    cyl("Coffee table", x, y, z, r, 0.067, m)
-books(1.936, 2.03, 0.403, 0.83)
-plant(2.242, 2.276, 0.404, 0.398, green)
-cyl("Cup", 2.786, 2.425, 0.55, 0.072, 0.12, clay)
-cyl("Tea", 2.786, 2.425, 0.61, 0.061, 0.004, dark)
-box("Media console", 1.644, 3.674, 0.262, 2.78, 0.452, 0.422, walnut, 0.025)
-for i in range(5):
-    box("Cabinet", 0.547 + i * 0.548, 3.439, 0.274, 0.537, 0.038, 0.36, oak)
-for i in range(15):
-    box("Fluting", 0.31 + i * 0.033, 3.411, 0.278, 0.016, 0.026, 0.343, walnut)
-box("Television", 1.694, 3.678, 1.06, 1.802, 0.077, 1.019, black, 0.023)
-box("Screen", 1.694, 3.635, 1.06, 1.743, 0.01, 0.974, screen)
-for x in [1.194, 2.194]:
-    box("Stand", x, 3.639, 0.514, 0.1, 0.23, 0.086, black)
-books(2.836, 3.645, 0.475, 0.806)
-plant(0.479, 3.596, 0.476, 0.53, cream)
-plant(4.46, 0.625, 0, 1.26, clay)
-a = 0.81
-cyl("Reading chair", 0.813, 2.44, 0.298, 0.421, 0.426, forest)
-for i in range(17):
-    t = 0.11 + i * 0.132
-    x = 0.813 - 0.373 * sin(t)
-    y = 2.44 + 0.373 * cos(t)
-    box("Barrel chair", x, y, 0.524, 0.108, 0.136, 0.647, forest, 0.053, t)
-ball("Lumbar pillow", 0.67, 2.551, 0.656, 0.498, 0.233, 0.331, sand, a)
+if compact:
+    cyl("Pedestal", sofa_x, 2.13, 0.184, 0.21, 0.368, walnut, 0.16)
+    cyl("Coffee table", sofa_x, 2.13, 0.368, 0.42, 0.067, walnut)
+    books(sofa_x - 0.12, 2.03, 0.403, 0.76)
+    plant(sofa_x + 0.14, 2.24, 0.404, 0.37, green)
+else:
+    for x, y, r, z, m in [
+        (2.08, 2.134, 0.542, 0.368, walnut),
+        (2.768, 2.39, 0.295, 0.458, stone),
+    ]:
+        cyl("Pedestal", x, y, z * 0.5, r * 0.61, z, walnut, r * 0.494)
+        cyl("Coffee table", x, y, z, r, 0.067, m)
+    books(1.936, 2.03, 0.403, 0.83)
+    plant(2.242, 2.276, 0.404, 0.398, green)
+    cyl("Cup", 2.786, 2.425, 0.55, 0.072, 0.12, clay)
+    cyl("Tea", 2.786, 2.425, 0.61, 0.061, 0.004, dark)
+    if west_width >= 4.4:
+        box("Media console", 1.644, 3.674, 0.262, 2.78, 0.452, 0.422, walnut, 0.025)
+        for i in range(5):
+            box("Cabinet", 0.547 + i * 0.548, 3.439, 0.274, 0.537, 0.038, 0.36, oak)
+        for i in range(15):
+            box("Fluting", 0.31 + i * 0.033, 3.411, 0.278, 0.016, 0.026, 0.343, walnut)
+        box("Television", 1.694, 3.678, 1.06, 1.802, 0.077, 1.019, black, 0.023)
+        box("Screen", 1.694, 3.635, 1.06, 1.743, 0.01, 0.974, screen)
+        for x in [1.194, 2.194]:
+            box("Stand", x, 3.639, 0.514, 0.1, 0.23, 0.086, black)
+        books(2.836, 3.645, 0.475, 0.806)
+        plant(0.479, 3.596, 0.476, 0.53, cream)
+    if W >= 10:
+        plant(4.46, 0.625, 0, 1.26, clay)
+    a = 0.81
+    cyl("Reading chair", 0.813, 2.44, 0.298, 0.421, 0.426, forest)
+    for i in range(17):
+        t = 0.11 + i * 0.132
+        x = 0.813 - 0.373 * sin(t)
+        y = 2.44 + 0.373 * cos(t)
+        box("Barrel chair", x, y, 0.524, 0.108, 0.136, 0.647, forest, 0.053, t)
+    ball("Lumbar pillow", 0.67, 2.551, 0.656, 0.498, 0.233, 0.331, sand, a)
+
+    for piece in room.objects:
+        piece.location.x += lounge_shift
 
 room = layer("08  /  Dining room")
-cx, cy = 7.213, 1.842
+if compact:
+    cx, cy = entry["at"] + 0.90, 1.77
+    radius, reach, setting = 0.455, 0.735, 0.245
+    angles = (-pi / 2, pi / 2)
+else:
+    cx, cy = 7.213 + (W - 10) * 0.72, 1.842
+    radius, reach, setting = 0.736, 0.998, 0.493
+    angles = [pi * i / 2 + 0.247 for i in range(4)]
 cyl("Table foot", cx, cy, 0.373, 0.329, 0.72, walnut, 0.227)
 for i in range(32):
     t = i * pi / 16
@@ -680,11 +765,10 @@ for i in range(32):
         0.018,
         walnut,
     )
-cyl("Dining table", cx, cy, 0.757, 0.736, 0.079, oak)
-for i in range(4):
-    t = pi * i / 2 + 0.247
-    chair(cx + cos(t) * 0.998, cy + sin(t) * 0.998, t - pi / 2, sage)
-    x, y = cx + 0.493 * cos(t), cy + 0.493 * sin(t)
+cyl("Dining table", cx, cy, 0.757, radius, 0.079, oak)
+for t in angles:
+    chair(cx + cos(t) * reach, cy + sin(t) * reach, t - pi / 2, sage)
+    x, y = cx + setting * cos(t), cy + setting * sin(t)
     cyl("Place mat", x, y, 0.802, 0.196, 0.009, walnut)
     cyl("Plate", x, y, 0.821, 0.144, 0.031, chalk)
     cyl("Side plate", x, y, 0.842, 0.094, 0.02, green)
@@ -696,30 +780,32 @@ for i in range(4):
             0.008,
             bronze,
         )
-plant(cx, cy, 0.801, 0.509, cream)
-plant(8.811, 0.561, 0, 0.891)
+plant(cx, cy, 0.801, 0.24 if compact else 0.509, cream)
+if not compact:
+    plant(W - 1.189, 0.561, 0, 0.891)
+
 room = layer("09  /  Kitchen")
-box("Kitchen plinth", 9.646, 1.594, 0.432, 0.509, 2.921, 0.824, dark)
+box("Kitchen plinth", W - 0.354, 1.594, 0.432, 0.509, 2.921, 0.824, dark)
 for i in range(5):
     y = 0.434 + i * 0.58
-    box("Kitchen cabinet", 9.602, y, 0.48, 0.612, 0.573, 0.791, forest)
-    box("Pull", 9.269, y, 0.796, 0.036, 0.29, 0.021, bronze)
-box("Worktop", 9.587, 1.589, 0.907, 0.674, 2.961, 0.093, stone, 0.019)
-box("Induction", 9.577, 0.679, 0.969, 0.473, 0.696, 0.034, screen)
+    box("Kitchen cabinet", W - 0.398, y, 0.48, 0.612, 0.573, 0.791, forest)
+    box("Pull", W - 0.731, y, 0.796, 0.036, 0.29, 0.021, bronze)
+box("Worktop", W - 0.413, 1.589, 0.907, 0.674, 2.961, 0.093, stone, 0.019)
+box("Induction", W - 0.423, 0.679, 0.969, 0.473, 0.696, 0.034, screen)
 for y, r in [(0.495, 0.138), (0.856, 0.112)]:
-    cyl("Cooktop", 9.573, y, 0.988, r, 0.004, black)
-cyl("Saucepan", 9.572, 0.499, 1.043, 0.133, 0.115, clay)
-cyl("Lid", 9.572, 0.499, 1.111, 0.135, 0.033, bronze)
-cyl("Knob", 9.572, 0.499, 1.143, 0.028, 0.035, black)
-box("Sink", 9.563, 1.998, 0.962, 0.431, 0.678, 0.023, black)
-box("Basin", 9.563, 1.998, 0.976, 0.368, 0.605, 0.011, dark)
-cyl("Faucet", 9.827, 1.997, 1.119, 0.021, 0.331, bronze)
-rod((9.827, 1.997, 1.278), (9.638, 1.997, 1.278), 0.021, bronze)
-box("Cutting board", 9.501, 1.349, 0.976, 0.298, 0.385, 0.038, oak, 0.019, 0.16)
+    cyl("Cooktop", W - 0.427, y, 0.988, r, 0.004, black)
+cyl("Saucepan", W - 0.428, 0.499, 1.043, 0.133, 0.115, clay)
+cyl("Lid", W - 0.428, 0.499, 1.111, 0.135, 0.033, bronze)
+cyl("Knob", W - 0.428, 0.499, 1.143, 0.028, 0.035, black)
+box("Sink", W - 0.437, 1.998, 0.962, 0.431, 0.678, 0.023, black)
+box("Basin", W - 0.437, 1.998, 0.976, 0.368, 0.605, 0.011, dark)
+cyl("Faucet", W - 0.173, 1.997, 1.119, 0.021, 0.331, bronze)
+rod((W - 0.173, 1.997, 1.278), (W - 0.362, 1.997, 1.278), 0.021, bronze)
+box("Cutting board", W - 0.499, 1.349, 0.976, 0.298, 0.385, 0.038, oak, 0.019, 0.16)
 for i in range(3):
     ball(
         "Fruit",
-        9.5 + rnd(-0.08, 0.08),
+        W - 0.500 + rnd(-0.08, 0.08),
         1.246 + i * 0.09,
         1.052,
         0.124,
@@ -727,11 +813,11 @@ for i in range(3):
         0.123,
         clay if i == 1 else sage,
     )
-plant(9.557, 2.772, 0.956, 0.49, cream)
+plant(W - 0.443, 2.772, 0.956, 0.49, cream)
 fridge = layer("09b  /  Tall unit")
 room = fridge
-box("Tall unit", 9.57, 3.486, 1.086, 0.692, 0.803, 2.172, walnut, 0.023)
-for x, h, z in [(9.201, 0.74, 0.433), (9.201, 1.313, 1.48)]:
+box("Tall unit", W - 0.430, 3.486, 1.086, 0.692, 0.803, 2.172, walnut, 0.023)
+for x, h, z in [(W - 0.799, 0.74, 0.433), (W - 0.799, 1.313, 1.48)]:
     box("Fridge", x, 3.486, z, 0.077, 0.765, h, green, 0.014)
     box("Handle", x - 0.063, 3.213, z, 0.046, 0.028, h * 0.44, bronze)
 
@@ -752,12 +838,12 @@ def light(n, kind, pos, power, size, color):
         d.shape = "DISK"
         d.size = size
     o = obj(n, d, pos)
-    aim(o, (5, 4, 0))
+    aim(o, (W / 2, 4, 0))
 
 
-light("Winter sun", "SUN", (-4, -3, 12), 2.53, 9, (1, 0.86, 0.68))
-light("Skylight", "AREA", (3, -2, 10), 994, 7, (1, 0.945, 0.846))
-light("Bounce", "AREA", (12, 7, 7), 628, 6, (0.814, 0.926, 1))
+light("Winter sun", "SUN", (W / 2 - 9, -3, 12), 2.53, 9, (1, 0.86, 0.68))
+light("Skylight", "AREA", (W / 2 - 2, -2, 10), 994, 7, (1, 0.945, 0.846))
+light("Bounce", "AREA", (W + 2, 7, 7), 628, 6, (0.814, 0.926, 1))
 
 
 def camera(n, target, offset, scale):
@@ -769,10 +855,19 @@ def camera(n, target, offset, scale):
     return o
 
 
+# At 16:9 the depth limits the frame on narrow homes. On wide plans
+# allow for both the width and the hero camera's oblique viewing angle.
+hero_scale = max(17.37 + (W - 10) * 0.185, (W + 1.27) / 0.895)
+overhead_scale = 15.87 if W == 10 else max(16.25, (W + 0.2) / 0.895)
 cameras = [
-    camera("hero", (5, 4, 1.23), (2.61, -20, 18), 17.37),
-    camera("overhead", (5, 4, 0), (0, 0, 20), 15.87),
-    camera("detail", ((D + 10) / 2, 6.035, 0.739), (-2.14, -16, 18), 5.794),
+    camera("hero", (W / 2, 4, 1.23), (2.61, -20, 18), hero_scale),
+    camera("overhead", (W / 2, 4, 0), (0, 0, 20), overhead_scale),
+    camera(
+        "detail",
+        ((D + W) / 2, 6.035, 0.739),
+        (-2.14, -16, 18),
+        max(5.794, W - D + 0.85),
+    ),
 ]
 scene.camera = cameras[0]
 scene.render.filepath = "//hero.png"

@@ -1,0 +1,204 @@
+{
+  "prompt": "设计一套总面积52平方米的一居室，客餐厅朝南，主卧至少18平方米。",
+  "width": 6.5,
+  "depth": 8,
+  "wallHeight": 2.8,
+  "thickness": 0.14,
+  "rooms": [
+    {
+      "id": "living",
+      "name": "客餐厨",
+      "rect": [
+        0,
+        0,
+        6.5,
+        4
+      ],
+      "area": 26.0
+    },
+    {
+      "id": "bath",
+      "name": "卫生间",
+      "rect": [
+        0,
+        4,
+        2,
+        8
+      ],
+      "area": 8.0
+    },
+    {
+      "id": "main",
+      "name": "主卧",
+      "rect": [
+        2,
+        4,
+        6.5,
+        8
+      ],
+      "area": 18.0
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        6.5,
+        0
+      ],
+      "openings": [
+        {
+          "id": "living-s",
+          "kind": "window",
+          "at": 1.3,
+          "width": 1.56,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "entry",
+          "kind": "door",
+          "at": 3.185,
+          "width": 1.1,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "dining-s",
+          "kind": "window",
+          "at": 5.135,
+          "width": 1.56,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "a": [
+        6.5,
+        0
+      ],
+      "b": [
+        6.5,
+        8
+      ],
+      "openings": [
+        {
+          "id": "kitchen",
+          "kind": "window",
+          "at": 2,
+          "width": 1.5,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "desk",
+          "kind": "window",
+          "at": 5.65,
+          "width": 1.6,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        6.5,
+        8
+      ],
+      "openings": [
+        {
+          "id": "bath-n",
+          "kind": "window",
+          "at": 1.0,
+          "width": 1,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "main-n",
+          "kind": "window",
+          "at": 4.9,
+          "width": 2,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        0,
+        8
+      ],
+      "openings": [
+        {
+          "id": "living-w",
+          "kind": "window",
+          "at": 2.2,
+          "width": 2.1,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "a": [
+        0,
+        4
+      ],
+      "b": [
+        6.5,
+        4
+      ],
+      "openings": [
+        {
+          "id": "bath-door",
+          "kind": "door",
+          "at": 0.98,
+          "width": 0.86,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "main-door",
+          "kind": "door",
+          "at": 4.24,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.2
+        }
+      ]
+    },
+    {
+      "id": "divider",
+      "a": [
+        2,
+        4
+      ],
+      "b": [
+        2,
+        8
+      ],
+      "openings": []
+    }
+  ],
+  "bedrooms": 1,
+  "focus": "main",
+  "target": 18.0
+}

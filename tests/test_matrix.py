@@ -10,12 +10,13 @@ from types import SimpleNamespace
 import pytest
 
 import house
+from layouts import RANGES, brief_for, make_plan
 
 
 @pytest.mark.skipif(
     os.getenv("HOUSE_MATRIX") != "1", reason="requires Pascal and Blender"
 )
-def test_all_supported_plans(tmp_path):
+def test_original_seven_targets(tmp_path):
     fixtures = []
     for half_steps in range(24, 31):
         goal = half_steps / 2
@@ -50,6 +51,10 @@ def test_all_supported_plans(tmp_path):
         shutil.copyfile(out / "after.json", fixture / "after.json")
         fixtures.append(fixture)
 
+    check_models(fixtures)
+
+
+def check_models(fixtures):
     blender = (
         os.getenv("BLENDER")
         or shutil.which("blender")
@@ -71,3 +76,21 @@ def test_all_supported_plans(tmp_path):
         check=True,
         timeout=600,
     )
+
+
+@pytest.mark.skipif(os.getenv("HOUSE_SWEEP") != "1", reason="full Blender size sweep")
+@pytest.mark.parametrize("beds", (1, 2, 3))
+def test_every_size_in_blender(tmp_path, beds):
+    # Geometry only. The separate MCP round-trip tests exercise serialization.
+    fixtures = []
+    lo, hi = RANGES[beds]
+    for area in range(lo, hi + 1):
+        brief = brief_for(beds, area)
+        x = house.adjust(brief.base, brief.target, brief.start)
+        plan = make_plan(brief, "size sweep", x)
+        path = tmp_path / f"home-{beds}-{area}"
+        path.mkdir()
+        house.save(path / "after.json", plan)
+        fixtures.append(path)
+    for i in range(0, len(fixtures), 10):
+        check_models(fixtures[i : i + 10])

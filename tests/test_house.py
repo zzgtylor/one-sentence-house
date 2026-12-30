@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from house import SAMPLE, adjust, extract, plan, validate
+from layouts import brief_for
 
 
 def test_template():
@@ -30,7 +31,7 @@ def test_slide(goal, expected):
     "bad",
     [
         {"bedrooms": 3},
-        {"width": 11},
+        {"width": 12.125},
         {"southLiving": False},
         {"minSecond": 16},
         {"minSecond": -2},
@@ -108,6 +109,8 @@ def test_semantic_openings(tmp_path):
     async def capture(tool, **kw):
         if tool == "create_project":
             return {"projectId": "one", "editorUrl": "/editor/one"}
+        if tool == "place_building":
+            return {"fit": "buildable"}
         if tool == "run_batch":
             return {
                 "calls": [
@@ -137,7 +140,11 @@ def test_semantic_openings(tmp_path):
         raise AssertionError(tool)
 
     with pytest.raises(ReachedPatch):
-        asyncio.run(build(SimpleNamespace(out=tmp_path, prompt=SAMPLE), None, capture))
+        asyncio.run(
+            build(
+                SimpleNamespace(out=tmp_path, prompt=SAMPLE), brief_for(2, 80), capture
+            )
+        )
     assert len(openings) == 13
     assert sum(tool == "add_door" for tool, _ in openings) == 4
     assert openings[0] == (

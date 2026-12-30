@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from layouts import NAMES
+
 W, H, FPS, LENGTH = 1920, 1080, 24, 44
 INK, GREEN, PAPER = "#143831", "#235549", "#f7f4ec"
 VERM, MUTED, WHITE = "#c54024", "#526b60", "#fffdf6"
@@ -80,6 +82,12 @@ def text(im, x, y, s, size, style="cn", color=INK, anchor="l"):
     return mask.width
 
 
+def fit(s, size, style, limit):
+    """Reduce the point size when a label would cross a wall or column edge."""
+    width = glyphs(s, size, style).width
+    return min(size, int(size * limit / width))
+
+
 def ease(t, a, b):
     x = min(1, max(0, (t - a) / (b - a)))
     return x * x * (3 - 2 * x)
@@ -131,6 +139,19 @@ def arrow(d, x, y, dx, color, width=5):
     )
 
 
+def hatch(d, left, top, right, bottom):
+    """Clip diagonal strokes to the gained area, even for a 12.5 cm shift."""
+    width, height = right - left, bottom - top
+    for offset in range(8, width + height, 17):
+        start = max(0, offset - height)
+        end = min(width, offset)
+        d.line(
+            [(left + i, top + offset - i) for i in (start, end)],
+            fill="#d98559",
+            width=2,
+        )
+
+
 def photo(img, width, height, zoom=1, cx=0.5, cy=0.5):
     scale = min(img.width / width, img.height / height) / zoom
     w, h = width * scale, height * scale
@@ -166,28 +187,38 @@ class Film:
         self.delta = self.walls[0]["divider"]["a"][0] - self.walls[1]["divider"]["a"][0]
         if abs(self.delta) <= 2e-6:  # both wall endpoints can carry readback noise
             self.delta = 0
-        self.old, self.new = [rooms["second"]["area"] for rooms in self.rooms]
+        # Published two-bedroom plans predate these three metadata fields.
+        self.focus = self.end.get("focus", "second")
+        self.kind = NAMES[self.end.get("bedrooms", 2)]
+        self.room = self.rooms[1][self.focus]["name"]
+        self.old, self.new = [rooms[self.focus]["area"] for rooms in self.rooms]
+        self.target = self.end.get("target", self.new)
         self.baths = [rooms["bath"]["area"] for rooms in self.rooms]
         self.width, self.depth = self.end["width"], self.end["depth"]
+        self.summary = f"{self.width * self.depth:g} 平方米 · {self.kind}"
 
     def cover(self, t):
         im = Image.new("RGB", (W, H), PAPER)
-        signature(im, "AI 户型设计" if self.ai else "两居室设计")
-        z = 1.065 - 0.065 * ease(t, 0, 4.3)
-        im.paste(photo(self.shots["hero"], 1264, 880, z), (656, 100))
+        signature(im, "AI 户型设计" if self.ai else self.kind + "设计")
+        # Gradually widen the cover crop to show both ends of a large home.
+        wide = ease(self.width, 10, 14)
+        h = round(mix(880, 712, wide))
+        z = 1 + mix(0.065, 0.02, wide) * (1 - ease(t, 0, 4.3))
+        im.paste(photo(self.shots["hero"], 1264, h, z), (656, (H - h) // 2))
         d = ImageDraw.Draw(im)
         x = 80
         text(im, x, 382, "一句话", 111, "book")
         text(im, x, 533 + 20 * (1 - ease(t, 0, 0.6)), "画出一个家", 107, "book")
         d.rectangle((x, 642, x + round(510 * ease(t, 0.15, 1.1)), 649), fill=VERM)
-        text(im, x, 734, "次卧至少", 43, "cn")
-        xx = text(im, x + 193, 728, number(self.new), 77, "num", VERM)
+        text(im, x, 734, self.room + "至少", 43, "cn")
+        xx = text(im, x + 193, 728, number(self.target), 77, "num", VERM)
         text(im, x + 201 + xx, 736, "平方米", 43, "cn")
+        text(im, x, 865, self.summary, 40, "bold", GREEN)
         text(
             im,
             x,
             943,
-            f"{number(self.width)} m  ×  {number(self.depth)} m",
+            f"{self.width:g} m  ×  {self.depth:g} m",
             39,
             "small",
             MUTED,
@@ -201,7 +232,7 @@ class Film:
         d.line((80, 188, 1840, 188), fill="#5d7970", width=2)
         lines = [
             part.strip() for part in self.end["prompt"].split("，") if part.strip()
-        ] or ["两居室"]
+        ] or [self.kind]
         if len(lines) > 4:
             lines = ["，".join(lines)]
         lines = [s + "，" for s in lines[:-1]] + [lines[-1]]
@@ -232,29 +263,36 @@ class Film:
         d = ImageDraw.Draw(im)
         k = ease(t, 17.6, 20.3)
         scale = min(960 / self.width, 768 / self.depth)
-        left, top = 772, 166
+        # Centre the plan and its annotations in the original 960 × 768 panel.
+        left = round(1252 - self.width * scale / 2)
+        top = round(550 - self.depth * scale / 2)
 
         def pos(x, y):
             return round(left + x * scale), round(top + (self.depth - y) * scale)
 
         right, bottom = pos(self.width, 0)
-        dim(im, (left, 96), (right, 96), number(self.width) + " m")
-        dim(im, (1813, top), (1813, bottom), number(self.depth) + " m", True)
+        dim(im, (left, top - 70), (right, top - 70), f"{self.width:g} m")
+        dim(im, (right + 81, top), (right + 81, bottom), f"{self.depth:g} m", True)
         labels = []
+        thick = round(self.end["thickness"] * scale)
+        focus_fill = "#bdd8b5" if t >= 20.3 or not self.delta else "#f3cbb6"
+        fills = {
+            "living": "#eae0ca",
+            "bath": "#c9ddd7",
+            "main": "#e0e7d7",
+            "third": "#e1e5ec",
+            self.focus: focus_fill,
+        }
         for key, a in self.rooms[0].items():
             b = self.rooms[1][key]
             x0, y0, x1, y1 = [mix(i, j, k) for i, j in zip(a["rect"], b["rect"])]
-            fill = {
-                "living": "#eae0ca",
-                "bath": "#c9ddd7",
-                "main": "#e0e7d7",
-                "second": "#f3cbb6",
-            }[key]
-            if key == "second" and (t >= 20.3 or not self.delta):
-                fill = "#bdd8b5"
-            d.rectangle([pos(x0, y1), pos(x1, y0)], fill=fill)
-            cx, cy = pos((x0 + x1) / 2, (y0 + y1) / 2)
-            labels.append((key, a["name"], cx, cy, mix(a["area"], b["area"], k)))
+            d.rectangle([pos(x0, y1), pos(x1, y0)], fill=fills[key])
+            # Keep bedroom text outside the hatched strip throughout the move.
+            label_left = a["rect"][0]
+            cx, cy = pos((label_left + x1) / 2, (y0 + y1) / 2)
+            space = (b["rect"][2] - label_left) * scale - thick - 14
+            area = mix(a["area"], b["area"], k)
+            labels.append((key, a["name"], cx, cy, area, space))
         if self.delta and t >= 17.6:
             x, y = pos(self.walls[0]["divider"]["a"][0], self.depth)
             xx, yy = pos(
@@ -267,10 +305,8 @@ class Film:
             )
             for z in range(y + 8, yy - 7, 16):
                 d.line((x, z, x, z + 7), fill=VERM, width=2)
-            if abs(x - xx) > 17:
-                for z in range(y + 8, yy - abs(x - xx), 17):
-                    d.line((xx, z + abs(x - xx), x, z), fill="#d98559", width=2)
-        thick = round(self.end["thickness"] * scale)
+            if xx < x:
+                hatch(d, xx, y + 4, x - 1, yy - 4)
         half = thick // 2
         for key, a in self.walls[0].items():
             b = self.walls[1][key]
@@ -347,13 +383,16 @@ class Film:
                         fill=MUTED,
                         width=2,
                     )
-        for key, name, cx, cy, area in labels:
-            if key == "bath" and self.delta and t >= 17.6:
-                cx -= 3
-            text(im, cx, cy - 40, name, 34, "bold", INK, "m")
+        for key, name, cx, cy, area, space in labels:
+            size = fit(name, 34, "bold", space)
+            text(im, cx, cy - min(40, scale / 2), name, size, "bold", INK, "m")
             label = number(area) + " m²"
-            color = VERM if key == "second" and t < 20.3 and self.delta else INK
-            size = 32 if key == "bath" and len(label) > 6 else 41
+            color = VERM if key == self.focus and t < 20.3 and self.delta else INK
+            # Reserve decimal places during interpolation to prevent pulsing.
+            sample = label
+            if 0 < k < 1 and self.delta and key in ("bath", self.focus):
+                sample = "9.99 m²" if key == "bath" else "19.99 m²"
+            size = fit(sample, 41, "num", space)
             text(im, cx, cy + 15, label, size, "num", color, "m")
         if self.delta and 16 <= t < 22:
             x, y = pos(
@@ -364,14 +403,19 @@ class Film:
                 ),
                 self.depth,
             )
-            arrow(d, x + 62, y + 53, -116, VERM, 6)
-        nx, ny = 699, 235
+            arrow(d, x + 0.64 * scale, y + 0.55 * scale, -1.2 * scale, VERM, 6)
+        nx, ny = left - 73, top + 69
         d.polygon(
             [(nx, ny - 25), (nx - 14, ny + 28), (nx, ny + 18), (nx + 14, ny + 28)],
             fill=INK,
         )
         text(im, nx, ny - 55, "北", 25, "bold", INK, "m")
         text(im, (left + right) / 2, bottom + 56, "南", 27, "bold", MUTED, "m")
+        if self.delta and t >= 20.3:
+            y = bottom + 42
+            d.rectangle((left, y, left + 28, y + 28), fill=focus_fill)
+            hatch(d, left, y, left + 28, y + 28)
+            text(im, left + 40, y + 14, self.room + "新增面积", 26, "cn", MUTED)
 
     def drawing(self, t):
         im = Image.new("RGB", (W, H), PAPER)
@@ -384,7 +428,7 @@ class Film:
         y = 325 + 22 * (1 - ease(t, [10, 16, 22][section], [10.4, 16.4, 22.4][section]))
         old, new = number(self.old), number(self.new)
         if section == 0:
-            text(im, x, y, "初稿的次卧", 83, "book")
+            text(im, x, y, "初稿的" + self.room, 83, "book")
             width = text(im, x, 524, old, 171, "num", VERM if self.delta else GREEN)
             text(im, x + width + 16, 561, "m²", 61, "small", INK)
             text(
@@ -393,7 +437,7 @@ class Film:
                 728,
                 ("还差 " + number(self.new - self.old) + " 平方米")
                 if self.delta
-                else "达到面积要求",
+                else f"已满足 {number(self.target)} 平方米的要求",
                 46,
                 "bold",
             )
@@ -412,18 +456,19 @@ class Film:
                 im,
                 x,
                 720,
-                "次卧符合要求" if section == 1 else "户型外轮廓不变",
+                self.room + "符合要求" if section == 1 else "户型外轮廓不变",
                 44,
                 "cn",
             )
         else:
             text(im, x, y, "隔墙向西移" if section == 1 else "卫生间变小", 83, "book")
             a, b = (old, new) if section == 1 else tuple(map(number, self.baths))
-            text(im, x, 507, a, 113, "num", MUTED)
-            arrow(d, 258, 504, 74, VERM)
-            num_size = min(113, int(19000 / max(1, glyphs(b, 100, "num").width)))
-            n = text(im, 361, 507, b, num_size, "num", GREEN if section == 1 else VERM)
-            text(im, 367 + n, 529, "m²", 44, "small")
+            size = fit(a + b, 113, "num", 350)
+            first = text(im, x, 507, a, size, "num", MUTED)
+            arrow(d, x + first + 24, 504, 74, VERM)
+            right = x + first + 122
+            n = text(im, right, 507, b, size, "num", GREEN if section == 1 else VERM)
+            text(im, right + n + 6, 507 + size * 0.2, "m²", 44, "small")
             if section == 1:
                 text(
                     im,
@@ -437,14 +482,14 @@ class Film:
                     im,
                     x,
                     798,
-                    "次卧增加 " + number(self.new - self.old) + " 平方米",
+                    self.room + "增加 " + number(self.new - self.old) + " 平方米",
                     36,
                     "cn",
                     MUTED,
                 )
             else:
                 text(im, x, 711, "外轮廓不变", 50, "bold")
-                text(im, x, 798, "主卧和客餐厨面积不变", 36, "cn", MUTED)
+                text(im, x, 798, "其他房间面积不变", 36, "cn", MUTED)
         d.line((x, 902, 573, 902), fill="#a6b5aa", width=2)
         text(im, x, 961, "面积按墙体中线计算", 31, "cn", MUTED)
         tool = ["run_batch", "apply_patch", "get_scene"][section]
@@ -464,12 +509,20 @@ class Film:
             else ("hero", 39, 44)
         )
         p = (t - start) / (end - start)
-        if name == "hero":
+        wide = self.width > 10
+        if name == "hero" or (name == "overhead" and wide):
             im = Image.new("RGB", (W, H), INK)
-            im.paste(photo(self.shots[name], 1746, 982, 1.022 - 0.022 * p), (87, 0))
-            d = ImageDraw.Draw(im)
-            d.rectangle((0, 0, 450, 116), fill=INK)
-            text(im, 61, 62, "两居室概念方案", 43, "book", WHITE)
+            zoom = 1.022 - 0.022 * p if name == "hero" else 1 + 0.018 * p
+            im.paste(photo(self.shots[name], 1746, 982, zoom), (87, 0))
+            if name == "overhead":
+                text(im, 87, 1032, "Blender · 俯视全屋", 38, "bold", WHITE)
+                text(im, 1833, 1032, self.summary, 38, "bold", WHITE, "r")
+                return im
+            if wide:
+                text(im, 1380, 1032, self.kind + "概念方案", 39, "book", WHITE, "m")
+            else:
+                ImageDraw.Draw(im).rectangle((0, 0, 450, 116), fill=INK)
+                text(im, 61, 62, self.kind + "概念方案", 43, "book", WHITE)
             text(
                 im, 87, 1032, "github.com/zzgtylor/one-sentence-house", 40, "num", WHITE
             )
@@ -485,7 +538,7 @@ class Film:
                 im,
                 40,
                 167,
-                "俯视全屋" if name == "overhead" else "次卧与书桌",
+                "俯视全屋" if name == "overhead" else self.room + "与书桌",
                 41,
                 "book",
             )

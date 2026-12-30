@@ -1,0 +1,290 @@
+{
+  "prompt": "设计一套总面积112平方米的三居室，客餐厅朝南，次卧至少14平方米。",
+  "width": 14.0,
+  "depth": 8,
+  "wallHeight": 2.8,
+  "thickness": 0.14,
+  "rooms": [
+    {
+      "id": "living",
+      "name": "客餐厨",
+      "rect": [
+        0,
+        0,
+        14,
+        4
+      ],
+      "area": 56.0
+    },
+    {
+      "id": "third",
+      "name": "第三卧",
+      "rect": [
+        0,
+        4,
+        4.25,
+        8
+      ],
+      "area": 17.0
+    },
+    {
+      "id": "main",
+      "name": "主卧",
+      "rect": [
+        4.25,
+        4,
+        8.5,
+        8
+      ],
+      "area": 17.0
+    },
+    {
+      "id": "bath",
+      "name": "卫生间",
+      "rect": [
+        8.5,
+        4,
+        10.5,
+        8
+      ],
+      "area": 8.0
+    },
+    {
+      "id": "second",
+      "name": "次卧",
+      "rect": [
+        10.5,
+        4,
+        14,
+        8
+      ],
+      "area": 14.0
+    }
+  ],
+  "walls": [
+    {
+      "id": "south",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        14,
+        0
+      ],
+      "openings": [
+        {
+          "id": "living-s",
+          "kind": "window",
+          "at": 3.64,
+          "width": 5.04,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "entry",
+          "kind": "door",
+          "at": 7.63,
+          "width": 1.1,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "dining-s",
+          "kind": "window",
+          "at": 11.06,
+          "width": 3.36,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "a": [
+        14,
+        0
+      ],
+      "b": [
+        14,
+        8
+      ],
+      "openings": [
+        {
+          "id": "kitchen",
+          "kind": "window",
+          "at": 2,
+          "width": 1.5,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "desk",
+          "kind": "window",
+          "at": 5.65,
+          "width": 1.6,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        14,
+        8
+      ],
+      "openings": [
+        {
+          "id": "third-n",
+          "kind": "window",
+          "at": 2.125,
+          "width": 2.4,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "main-n",
+          "kind": "window",
+          "at": 6.325,
+          "width": 2.6,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "bath-n",
+          "kind": "window",
+          "at": 9.5,
+          "width": 1,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "second-n",
+          "kind": "window",
+          "at": 12.4,
+          "width": 2,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        0,
+        8
+      ],
+      "openings": [
+        {
+          "id": "living-w",
+          "kind": "window",
+          "at": 2.2,
+          "width": 2.1,
+          "sill": 0.72,
+          "height": 1.62
+        },
+        {
+          "id": "third-w",
+          "kind": "window",
+          "at": 6.3,
+          "width": 1.4,
+          "sill": 0.72,
+          "height": 1.62
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "a": [
+        0,
+        4
+      ],
+      "b": [
+        14,
+        4
+      ],
+      "openings": [
+        {
+          "id": "third-door",
+          "kind": "door",
+          "at": 3.43,
+          "width": 0.92,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "main-door",
+          "kind": "door",
+          "at": 7.68,
+          "width": 0.92,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "bath-door",
+          "kind": "door",
+          "at": 9.48,
+          "width": 0.86,
+          "sill": 0,
+          "height": 2.2
+        },
+        {
+          "id": "second-door",
+          "kind": "door",
+          "at": 11.74,
+          "width": 0.9,
+          "sill": 0,
+          "height": 2.2
+        }
+      ]
+    },
+    {
+      "id": "third-main",
+      "a": [
+        4.25,
+        4
+      ],
+      "b": [
+        4.25,
+        8
+      ],
+      "openings": []
+    },
+    {
+      "id": "main-bath",
+      "a": [
+        8.5,
+        4
+      ],
+      "b": [
+        8.5,
+        8
+      ],
+      "openings": []
+    },
+    {
+      "id": "divider",
+      "a": [
+        10.5,
+        4
+      ],
+      "b": [
+        10.5,
+        8
+      ],
+      "openings": []
+    }
+  ],
+  "bedrooms": 3,
+  "focus": "second",
+  "target": 14.0
+}

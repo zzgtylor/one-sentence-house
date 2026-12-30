@@ -1,0 +1,1535 @@
+{
+  "nodes": {
+    "site_nwpinig7fnsg4gb7": {
+      "object": "node",
+      "id": "site_nwpinig7fnsg4gb7",
+      "type": "site",
+      "parentId": null,
+      "visible": true,
+      "metadata": {},
+      "polygon": {
+        "type": "polygon",
+        "points": [
+          [
+            -15,
+            -15
+          ],
+          [
+            15,
+            -15
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            -15,
+            15
+          ]
+        ]
+      },
+      "children": [
+        "building_z3omd0wutpgjnevg"
+      ]
+    },
+    "building_z3omd0wutpgjnevg": {
+      "object": "node",
+      "id": "building_z3omd0wutpgjnevg",
+      "type": "building",
+      "parentId": "site_nwpinig7fnsg4gb7",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "level_t269n0ge84zu0953"
+      ],
+      "position": [
+        -5.5,
+        0,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    "level_t269n0ge84zu0953": {
+      "object": "node",
+      "id": "level_t269n0ge84zu0953",
+      "type": "level",
+      "parentId": "building_z3omd0wutpgjnevg",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "wall_ufi5jej0q0m0cq05",
+        "wall_0dqzqy1e0tcu6kkw",
+        "wall_f2y20f6lws0bp0qq",
+        "wall_rflk4rjd7f1c3bvb",
+        "wall_uvqt8os8mih909pq",
+        "wall_7g754spv1t54ojaq",
+        "wall_tvtqzcj9avkiw8se",
+        "ceiling_c7hg3eeotbdaxjw8",
+        "ceiling_eto9j02m704wf34g",
+        "ceiling_iusjrjmyi7g7csg2",
+        "ceiling_vbvr5hrzpbm6zie4",
+        "slab_000094el7l77beib",
+        "zone_h1ds842gmtwknmap",
+        "zone_kvoina7cs53ylvq9",
+        "zone_lh3oqkwht4hevwi2",
+        "zone_s5c3z504ub9p8cba"
+      ],
+      "level": 0,
+      "baseElevation": 0,
+      "height": 2.5
+    },
+    "wall_ufi5jej0q0m0cq05": {
+      "object": "node",
+      "id": "wall_ufi5jej0q0m0cq05",
+      "type": "wall",
+      "name": "Wall 1",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "window_ja9k8roivrc7vxjv",
+        "door_9ntfcstjb7fdtkfh",
+        "window_s5rhz7djcvz1hs5o"
+      ],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        11,
+        0
+      ],
+      "frontSide": "exterior",
+      "backSide": "interior"
+    },
+    "wall_0dqzqy1e0tcu6kkw": {
+      "object": "node",
+      "id": "wall_0dqzqy1e0tcu6kkw",
+      "type": "wall",
+      "name": "Wall 2",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "window_7koh7d8fcbou5s9l",
+        "window_s1ep6stjtql0x2qg"
+      ],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        11,
+        0
+      ],
+      "end": [
+        11,
+        -8
+      ],
+      "frontSide": "exterior",
+      "backSide": "interior"
+    },
+    "wall_f2y20f6lws0bp0qq": {
+      "object": "node",
+      "id": "wall_f2y20f6lws0bp0qq",
+      "type": "wall",
+      "name": "Wall 3",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "window_g2vjjyo0imvgoa78",
+        "window_r8kvbqjtat2yyu85",
+        "window_72fnqb1patwkzkoh"
+      ],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        0,
+        -8
+      ],
+      "end": [
+        11,
+        -8
+      ],
+      "frontSide": "interior",
+      "backSide": "exterior"
+    },
+    "wall_rflk4rjd7f1c3bvb": {
+      "object": "node",
+      "id": "wall_rflk4rjd7f1c3bvb",
+      "type": "wall",
+      "name": "Wall 4",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "window_fk7xbw3xk23npwmi",
+        "window_v5gk34ya4vba3bpj"
+      ],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        0,
+        -8
+      ],
+      "frontSide": "interior",
+      "backSide": "exterior"
+    },
+    "wall_uvqt8os8mih909pq": {
+      "object": "node",
+      "id": "wall_uvqt8os8mih909pq",
+      "type": "wall",
+      "name": "Wall 5",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "door_3p2eoru38ywn01cf",
+        "door_8mqzfv2v226tcqah",
+        "door_9jxcyydxxentxunq"
+      ],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        0,
+        -4
+      ],
+      "end": [
+        11,
+        -4
+      ],
+      "frontSide": "interior",
+      "backSide": "interior"
+    },
+    "wall_7g754spv1t54ojaq": {
+      "object": "node",
+      "id": "wall_7g754spv1t54ojaq",
+      "type": "wall",
+      "name": "Wall 6",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        5.5,
+        -4
+      ],
+      "end": [
+        5.5,
+        -8
+      ],
+      "frontSide": "interior",
+      "backSide": "interior"
+    },
+    "wall_tvtqzcj9avkiw8se": {
+      "object": "node",
+      "id": "wall_tvtqzcj9avkiw8se",
+      "type": "wall",
+      "name": "Wall 7",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "slots": {
+        "a": "scene:mat_i4i3vhogwdgxk2gz",
+        "b": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "thickness": 0.14,
+      "height": 2.8,
+      "start": [
+        7.5,
+        -4
+      ],
+      "end": [
+        7.5,
+        -8
+      ],
+      "frontSide": "interior",
+      "backSide": "interior"
+    },
+    "ceiling_c7hg3eeotbdaxjw8": {
+      "object": "node",
+      "id": "ceiling_c7hg3eeotbdaxjw8",
+      "type": "ceiling",
+      "name": "Room 4 Ceiling",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "polygon": [
+        [
+          5.5,
+          -8
+        ],
+        [
+          7.5,
+          -8
+        ],
+        [
+          7.5,
+          -4
+        ],
+        [
+          5.5,
+          -4
+        ]
+      ],
+      "holes": [],
+      "holeMetadata": [],
+      "boundary": "auto",
+      "zoneId": "zone_lh3oqkwht4hevwi2",
+      "autoFromWalls": true
+    },
+    "ceiling_eto9j02m704wf34g": {
+      "object": "node",
+      "id": "ceiling_eto9j02m704wf34g",
+      "type": "ceiling",
+      "name": "Room 3 Ceiling",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "polygon": [
+        [
+          7.5,
+          -8
+        ],
+        [
+          11,
+          -8
+        ],
+        [
+          11,
+          -4
+        ],
+        [
+          7.5,
+          -4
+        ]
+      ],
+      "holes": [],
+      "holeMetadata": [],
+      "boundary": "auto",
+      "zoneId": "zone_s5c3z504ub9p8cba",
+      "autoFromWalls": true
+    },
+    "ceiling_iusjrjmyi7g7csg2": {
+      "object": "node",
+      "id": "ceiling_iusjrjmyi7g7csg2",
+      "type": "ceiling",
+      "name": "Room 1 Ceiling",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "polygon": [
+        [
+          0,
+          -8
+        ],
+        [
+          5.5,
+          -8
+        ],
+        [
+          5.5,
+          -4
+        ],
+        [
+          0,
+          -4
+        ]
+      ],
+      "holes": [],
+      "holeMetadata": [],
+      "boundary": "auto",
+      "zoneId": "zone_kvoina7cs53ylvq9",
+      "autoFromWalls": true
+    },
+    "ceiling_vbvr5hrzpbm6zie4": {
+      "object": "node",
+      "id": "ceiling_vbvr5hrzpbm6zie4",
+      "type": "ceiling",
+      "name": "Room 2 Ceiling",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "polygon": [
+        [
+          0,
+          -4
+        ],
+        [
+          5.5,
+          -4
+        ],
+        [
+          7.5,
+          -4
+        ],
+        [
+          11,
+          -4
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "holes": [],
+      "holeMetadata": [],
+      "boundary": "auto",
+      "zoneId": "zone_h1ds842gmtwknmap",
+      "autoFromWalls": true
+    },
+    "slab_000094el7l77beib": {
+      "object": "node",
+      "id": "slab_000094el7l77beib",
+      "type": "slab",
+      "name": "Floor plate",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -0.07,
+          -8.07
+        ],
+        [
+          11.07,
+          -8.07
+        ],
+        [
+          11.07,
+          0.07
+        ],
+        [
+          -0.07,
+          0.07
+        ]
+      ],
+      "holes": [],
+      "holeMetadata": [],
+      "elevation": 0.05,
+      "foundation": {
+        "type": "none"
+      },
+      "thickness": 0.05,
+      "recessed": false,
+      "boundary": "auto",
+      "plateRole": "base",
+      "zoneIds": [
+        "zone_h1ds842gmtwknmap",
+        "zone_kvoina7cs53ylvq9",
+        "zone_lh3oqkwht4hevwi2",
+        "zone_s5c3z504ub9p8cba"
+      ],
+      "autoFromWalls": true
+    },
+    "zone_h1ds842gmtwknmap": {
+      "object": "node",
+      "id": "zone_h1ds842gmtwknmap",
+      "type": "zone",
+      "name": "客餐厨",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          0,
+          -4
+        ],
+        [
+          5.5,
+          -4
+        ],
+        [
+          7.5,
+          -4
+        ],
+        [
+          11,
+          -4
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_0dqzqy1e0tcu6kkw",
+        "wall_rflk4rjd7f1c3bvb",
+        "wall_ufi5jej0q0m0cq05",
+        "wall_uvqt8os8mih909pq"
+      ],
+      "boundarySeparatorIds": [],
+      "seed": [
+        5.5,
+        -2
+      ],
+      "floor": {
+        "finish": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.7,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#f59e0b"
+    },
+    "zone_kvoina7cs53ylvq9": {
+      "object": "node",
+      "id": "zone_kvoina7cs53ylvq9",
+      "type": "zone",
+      "name": "主卧",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          0,
+          -8
+        ],
+        [
+          5.5,
+          -8
+        ],
+        [
+          5.5,
+          -4
+        ],
+        [
+          0,
+          -4
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_7g754spv1t54ojaq",
+        "wall_f2y20f6lws0bp0qq",
+        "wall_rflk4rjd7f1c3bvb",
+        "wall_uvqt8os8mih909pq"
+      ],
+      "boundarySeparatorIds": [],
+      "seed": [
+        2.75,
+        -6
+      ],
+      "floor": {
+        "finish": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.7,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#6366f1"
+    },
+    "zone_lh3oqkwht4hevwi2": {
+      "object": "node",
+      "id": "zone_lh3oqkwht4hevwi2",
+      "type": "zone",
+      "name": "卫生间",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          5.5,
+          -8
+        ],
+        [
+          7.5,
+          -8
+        ],
+        [
+          7.5,
+          -4
+        ],
+        [
+          5.5,
+          -4
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_7g754spv1t54ojaq",
+        "wall_f2y20f6lws0bp0qq",
+        "wall_tvtqzcj9avkiw8se",
+        "wall_uvqt8os8mih909pq"
+      ],
+      "boundarySeparatorIds": [],
+      "seed": [
+        6.75,
+        -6
+      ],
+      "floor": {
+        "finish": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.7,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#22c55e"
+    },
+    "zone_s5c3z504ub9p8cba": {
+      "object": "node",
+      "id": "zone_s5c3z504ub9p8cba",
+      "type": "zone",
+      "name": "次卧",
+      "parentId": "level_t269n0ge84zu0953",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          7.5,
+          -8
+        ],
+        [
+          11,
+          -8
+        ],
+        [
+          11,
+          -4
+        ],
+        [
+          7.5,
+          -4
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_0dqzqy1e0tcu6kkw",
+        "wall_f2y20f6lws0bp0qq",
+        "wall_tvtqzcj9avkiw8se",
+        "wall_uvqt8os8mih909pq"
+      ],
+      "boundarySeparatorIds": [],
+      "seed": [
+        9.5,
+        -6
+      ],
+      "floor": {
+        "finish": "scene:mat_i4i3vhogwdgxk2gz"
+      },
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.7,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#84cc16"
+    },
+    "window_ja9k8roivrc7vxjv": {
+      "object": "node",
+      "id": "window_ja9k8roivrc7vxjv",
+      "type": "window",
+      "name": "living-s",
+      "parentId": "wall_ufi5jej0q0m0cq05",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.8600000000000003,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ufi5jej0q0m0cq05",
+      "width": 3.96,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "door_9ntfcstjb7fdtkfh": {
+      "object": "node",
+      "id": "door_9ntfcstjb7fdtkfh",
+      "type": "door",
+      "name": "entry",
+      "parentId": "wall_ufi5jej0q0m0cq05",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        5.995,
+        1.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "side": "front",
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ufi5jej0q0m0cq05",
+      "width": 1.1,
+      "height": 2.2,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "garagePanelCount": 4,
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "casingFaceA": true,
+      "casingFaceB": true,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1
+    },
+    "window_s5rhz7djcvz1hs5o": {
+      "object": "node",
+      "id": "window_s5rhz7djcvz1hs5o",
+      "type": "window",
+      "name": "dining-s",
+      "parentId": "wall_ufi5jej0q0m0cq05",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        8.69,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ufi5jej0q0m0cq05",
+      "width": 2.64,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_7koh7d8fcbou5s9l": {
+      "object": "node",
+      "id": "window_7koh7d8fcbou5s9l",
+      "type": "window",
+      "name": "kitchen",
+      "parentId": "wall_0dqzqy1e0tcu6kkw",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_0dqzqy1e0tcu6kkw",
+      "width": 1.5,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_s1ep6stjtql0x2qg": {
+      "object": "node",
+      "id": "window_s1ep6stjtql0x2qg",
+      "type": "window",
+      "name": "desk",
+      "parentId": "wall_0dqzqy1e0tcu6kkw",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        5.65,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_0dqzqy1e0tcu6kkw",
+      "width": 1.6,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_g2vjjyo0imvgoa78": {
+      "object": "node",
+      "id": "window_g2vjjyo0imvgoa78",
+      "type": "window",
+      "name": "main-n",
+      "parentId": "wall_f2y20f6lws0bp0qq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.7,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_f2y20f6lws0bp0qq",
+      "width": 2.6,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_r8kvbqjtat2yyu85": {
+      "object": "node",
+      "id": "window_r8kvbqjtat2yyu85",
+      "type": "window",
+      "name": "bath-n",
+      "parentId": "wall_f2y20f6lws0bp0qq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        6.5,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_f2y20f6lws0bp0qq",
+      "width": 1,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_72fnqb1patwkzkoh": {
+      "object": "node",
+      "id": "window_72fnqb1patwkzkoh",
+      "type": "window",
+      "name": "second-n",
+      "parentId": "wall_f2y20f6lws0bp0qq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        9.4,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_f2y20f6lws0bp0qq",
+      "width": 2,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_fk7xbw3xk23npwmi": {
+      "object": "node",
+      "id": "window_fk7xbw3xk23npwmi",
+      "type": "window",
+      "name": "living-w",
+      "parentId": "wall_rflk4rjd7f1c3bvb",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.2,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_rflk4rjd7f1c3bvb",
+      "width": 2.1,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "window_v5gk34ya4vba3bpj": {
+      "object": "node",
+      "id": "window_v5gk34ya4vba3bpj",
+      "type": "window",
+      "name": "main-w",
+      "parentId": "wall_rflk4rjd7f1c3bvb",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        6.3,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_rflk4rjd7f1c3bvb",
+      "width": 1.4,
+      "height": 1.62,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "fixed",
+      "operationState": 0,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "casingFaceA": true,
+      "casingFaceB": true
+    },
+    "door_3p2eoru38ywn01cf": {
+      "object": "node",
+      "id": "door_3p2eoru38ywn01cf",
+      "type": "door",
+      "name": "main-door",
+      "parentId": "wall_uvqt8os8mih909pq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        4.68,
+        1.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_uvqt8os8mih909pq",
+      "width": 0.92,
+      "height": 2.2,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "garagePanelCount": 4,
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "casingFaceA": true,
+      "casingFaceB": true,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1
+    },
+    "door_8mqzfv2v226tcqah": {
+      "object": "node",
+      "id": "door_8mqzfv2v226tcqah",
+      "type": "door",
+      "name": "bath-door",
+      "parentId": "wall_uvqt8os8mih909pq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        6.48,
+        1.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_uvqt8os8mih909pq",
+      "width": 0.86,
+      "height": 2.2,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "garagePanelCount": 4,
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "casingFaceA": true,
+      "casingFaceB": true,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1
+    },
+    "door_9jxcyydxxentxunq": {
+      "object": "node",
+      "id": "door_9jxcyydxxentxunq",
+      "type": "door",
+      "name": "second-door",
+      "parentId": "wall_uvqt8os8mih909pq",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        8.74,
+        1.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_uvqt8os8mih909pq",
+      "width": 0.9,
+      "height": 2.2,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "garagePanelCount": 4,
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "frameThickness": 0.02,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "casingFaceA": true,
+      "casingFaceB": true,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1
+    }
+  },
+  "rootNodeIds": [
+    "site_nwpinig7fnsg4gb7"
+  ],
+  "collections": {}
+}
