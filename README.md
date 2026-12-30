@@ -1,6 +1,12 @@
 # 一句话生成房子 · One Sentence House
 
-输入总面积、卧室数量和卧室面积下限，生成一居室、两居室或三居室。程序让 Pascal MCP 建墙、安装门窗并测量房间，按需要移动隔墙。保存、重载和复测通过后，Blender 布置家具，Pillow 和 FFmpeg 生成 44 秒短片。
+输入总面积、卧室数量和卧室面积下限，生成一居室、两居室或三居室。端侧 0.6B 小模型只负责接住口语化需求，确定性几何求解器、Pascal MCP 回读复测与 Blender 碰撞校核负责守住空间物理约束，最后由 Pillow 和 FFmpeg 合成 44 秒移墙对比短片。
+
+**深度技术博客**：[**《一句话生成房子，AI 把隔墙往西挪了半米》 (ARTICLE.md)**](ARTICLE.md) · [**网页阅读版**](https://zzgtylor.github.io/one-sentence-house/ARTICLE.html) · [**在线播放 44 秒原片**](https://zzgtylor.github.io/one-sentence-house/example/house.mp4)
+
+![80 ㎡ 两居室经 Pascal MCP 校核后由 Blender 生成的三维剖视模型](example/hero.png)
+
+![隔墙向西挪动 0.5 米前后的次卧与卫生间面积零和博弈](example/change.png)
 
 > 设计一套总面积52平方米的一居室，客餐厅朝南，主卧至少18平方米。
 
@@ -8,9 +14,9 @@
 | :---: | :---: | :---: |
 | ![一居室，左侧卫生间，右侧主卧](examples/52m2-1br/overview.jpg) | ![两居室，卫生间在两卧室之间](examples/88m2-2br/overview.jpg) | ![三居室，西侧增加一间卧室](examples/112m2-3br/overview.jpg) |
 | 主卧 16 → 18 ㎡ | 次卧 12 → 14 ㎡ | 次卧 12 → 14 ㎡ |
-| [看视频](https://github.com/zzgtylor/one-sentence-house/raw/refs/heads/main/examples/52m2-1br/house.mp4) · [模型](examples/52m2-1br/house.blend) · [核对面积](examples/52m2-1br/after.json) | [看视频](https://github.com/zzgtylor/one-sentence-house/raw/refs/heads/main/examples/88m2-2br/house.mp4) · [模型](examples/88m2-2br/house.blend) · [核对面积](examples/88m2-2br/after.json) | [看视频](https://github.com/zzgtylor/one-sentence-house/raw/refs/heads/main/examples/112m2-3br/house.mp4) · [模型](examples/112m2-3br/house.blend) · [核对面积](examples/112m2-3br/after.json) |
+| [看视频](https://zzgtylor.github.io/one-sentence-house/examples/52m2-1br/house.mp4) · [模型](examples/52m2-1br/house.blend) · [核对面积](examples/52m2-1br/after.json) | [看视频](https://zzgtylor.github.io/one-sentence-house/examples/88m2-2br/house.mp4) · [模型](examples/88m2-2br/house.blend) · [核对面积](examples/88m2-2br/after.json) | [看视频](https://zzgtylor.github.io/one-sentence-house/examples/112m2-3br/house.mp4) · [模型](examples/112m2-3br/house.blend) · [核对面积](examples/112m2-3br/after.json) |
 
-三个新样例用本地 Ollama 和本地 Pascal MCP 运行，Blender 使用 `HOUSE_SIZE=75 HOUSE_SAMPLES=3`。原版 [80 ㎡ 两居室](example/) 使用 Pascal Max 云端 MCP，保留了去除账户信息的场景、[原片](https://github.com/zzgtylor/one-sentence-house/raw/refs/heads/main/example/house.mp4)和[搭建手记](ARTICLE.md)。
+三个新样例用本地 Ollama 和本地 Pascal MCP 运行，Blender 使用 `HOUSE_SIZE=75 HOUSE_SAMPLES=3`。原版 [80 ㎡ 两居室](example/) 使用 Pascal Max 云端 MCP，保留了去除账户信息的场景、[原片](https://zzgtylor.github.io/one-sentence-house/example/house.mp4)以及完整工程拆解博客 [**《一句话生成房子，AI 把隔墙往西挪了半米》**](ARTICLE.md)。
 
 ## 能生成什么
 
@@ -119,3 +125,10 @@ blender -b -t 2 --python-exit-code 1 -P render.py -- example --check-only
 在 macOS 上，若找不到 `blender`，可使用 `/Applications/Blender.app/Contents/MacOS/Blender`。集成测试在临时目录建模，不读取云端凭据。
 
 代码与文档采用 [MIT](LICENSE) 许可。展示模型由本仓库脚本生成，配乐使用 OpenAI Sound 生成。Pascal、Blender、Ollama、字体和各项依赖遵循各自的许可。
+
+## 作者与联系
+
+- **作者**：Zeng Zigao ([github.com/zzgtylor](https://github.com/zzgtylor))
+- **X**：[@ZzgTylor](https://x.com/ZzgTylor)
+- **邮箱**：[fiee973939@gmail.com](mailto:fiee973939@gmail.com)
+- **电话 / WhatsApp**：[+1 (448) 442-6128](https://wa.me/14484426128)
