@@ -1,10 +1,10 @@
 # 一句话生成房子，AI 把隔墙往西挪了半米
 
-次卧多出来的 2 平方米，正好是卫生间少掉的 2 平方米。🔥
+次卧多出来的 2 平方米，正好是卫生间少掉的 2 平方米。
 
 本文记录的是最初那套 80 平米的两居室。新版已经支持[不同面积的一居、两居和三居](README.md#能生成什么)。看成片时，建议在第 20 秒停一下。红色实线是正在移动的隔墙，虚线是原来的位置。两条线之间那块窄条，就是这次调整的全部代价。
 
-[看 44 秒演示](https://github.com/zzgtylor/one-sentence-house/raw/refs/heads/main/example/house.mp4) · [打开源码](https://github.com/zzgtylor/one-sentence-house)
+[看 44 秒演示](https://zzgtylor.github.io/one-sentence-house/example/house.mp4) · [打开源码](https://github.com/zzgtylor/one-sentence-house)
 
 ![隔墙移动前后的次卧、卫生间和南向客餐厨](example/change.png)
 
@@ -101,3 +101,7 @@ new_x = 7 - west_metres
 第一次跑到 128 平米，Pascal 报告东墙越界。新项目默认的地块从横坐标 −15 米延伸到 15 米，如果房子从 0 开始向东铺开，16 米的面宽就会越过边线。现在程序先让 Pascal 居中放置整栋建筑，再用原来的局部坐标画房间。保存后还要确认建筑没有旋转或移动。
 
 想自己试一次，可以从[复现步骤](README.md#先跑通一个样例)开始。把次卧改成 15 平米，卫生间就只剩 7 平米。你会把这块空间留给床边的书桌，还是留给卫生间的洗手台？
+
+---
+
+作者：Zeng Zigao · X [@ZzgTylor](https://x.com/ZzgTylor) · 邮箱 [fiee973939@gmail.com](mailto:fiee973939@gmail.com) · WhatsApp [+1 (448) 442-6128](https://wa.me/14484426128)
